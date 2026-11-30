@@ -1,0 +1,25 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/obstacles/moving_platform.gd" id="1_moving_platform"]
+[ext_resource type="Resource" path="res://data/moving_platform_profile.tres" id="2_profile"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/blockout/interactable.tres" id="3_material"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_platform"]
+size = Vector3(3, 0.5, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_platform"]
+size = Vector3(3, 0.5, 2.5)
+
+[node name="MovingPlatform" type="AnimatableBody3D"]
+collision_layer = 2
+collision_mask = 1
+sync_to_physics = true
+script = ExtResource("1_moving_platform")
+profile = ExtResource("2_profile")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_platform")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_platform")
+material_override = ExtResource("3_material")

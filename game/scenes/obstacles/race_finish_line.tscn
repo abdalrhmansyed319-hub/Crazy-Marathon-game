@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/race_finish_line.gd" id="1_finish"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_finish"]
+size = Vector3(8, 4, 0.6)
+
+[node name="RaceFinishLine" type="Area3D"]
+collision_layer = 0
+collision_mask = 4
+monitoring = true
+script = ExtResource("1_finish")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2, 0)
+shape = SubResource("BoxShape3D_finish")

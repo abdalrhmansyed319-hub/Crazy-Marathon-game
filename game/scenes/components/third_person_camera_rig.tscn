@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/third_person_camera_rig.gd" id="1_camera_rig"]
+[ext_resource type="Resource" path="res://data/runner_camera_profile.tres" id="2_camera_profile"]
+
+[node name="CameraRig" type="Node3D"]
+script = ExtResource("1_camera_rig")
+target = NodePath("../Runner")
+pitch_pivot = NodePath("PitchPivot")
+spring_arm = NodePath("PitchPivot/SpringArm3D")
+camera_profile = ExtResource("2_camera_profile")
+
+[node name="PitchPivot" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="SpringArm3D" type="SpringArm3D" parent="PitchPivot"]
+unique_name_in_owner = true
+spring_length = 4.5
+margin = 0.15
+collision_mask = 1
+
+[node name="Camera3D" type="Camera3D" parent="PitchPivot/SpringArm3D"]
+current = true
+fov = 75.0

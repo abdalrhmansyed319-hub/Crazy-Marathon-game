@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShoveProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/shove_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+windup_seconds = 0.18
+cooldown_seconds = 2.4
+range_meters = 1.4
+knockback_speed = 4.0
+upward_speed = 1.2
+stagger_seconds = 0.55
+hit_immunity_seconds = 1.2
+prop_impulse = 5.0

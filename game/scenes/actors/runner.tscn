@@ -1,0 +1,92 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/runner_motor.gd" id="1_motor"]
+[ext_resource type="Script" path="res://scripts/actors/runner_input_adapter.gd" id="2_input"]
+[ext_resource type="Script" path="res://scripts/obstacles/shove_action.gd" id="3_shove"]
+[ext_resource type="Script" path="res://scripts/obstacles/pickup_throw_component.gd" id="4_pickup"]
+[ext_resource type="Resource" path="res://data/runner_movement_profile.tres" id="5_movement_profile"]
+[ext_resource type="Resource" path="res://data/shove_profile.tres" id="6_shove_profile"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/blockout/player.tres" id="7_player_material"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_runner"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_runner"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_stand_check"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_shove"]
+radius = 0.55
+
+[node name="Runner" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 3
+floor_snap_length = 0.25
+floor_max_angle = 0.785398
+script = ExtResource("1_motor")
+movement_profile = ExtResource("5_movement_profile")
+collision_shape = NodePath("CollisionShape3D")
+stand_clearance = NodePath("StandClearance")
+view_basis = NodePath("../CameraRig/PitchPivot")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_runner")
+
+[node name="StandClearance" type="ShapeCast3D" parent="."]
+position = Vector3(0, 0.95, 0)
+collision_mask = 1
+shape = SubResource("CapsuleShape3D_stand_check")
+target_position = Vector3(0, 0, 0)
+exclude_parent = true
+enabled = true
+
+[node name="VisualRoot" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="RunnerBody" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_runner")
+material_override = ExtResource("7_player_material")
+
+[node name="ShoveAction" type="Node3D" parent="."]
+script = ExtResource("3_shove")
+owner_runner = NodePath("..")
+shape_cast = NodePath("ShoveCast")
+profile = ExtResource("6_shove_profile")
+
+[node name="ShoveCast" type="ShapeCast3D" parent="ShoveAction"]
+position = Vector3(0, 1.0, -0.55)
+collision_mask = 6
+shape = SubResource("SphereShape3D_shove")
+target_position = Vector3(0, 0, -1.4)
+exclude_parent = true
+enabled = true
+
+[node name="PickupThrow" type="Node3D" parent="."]
+script = ExtResource("4_pickup")
+owner_runner = NodePath("..")
+interaction_ray = NodePath("InteractionRay")
+hold_socket = NodePath("HoldSocket")
+
+[node name="InteractionRay" type="RayCast3D" parent="PickupThrow"]
+position = Vector3(0, 1.0, 0)
+collision_mask = 2
+target_position = Vector3(0, 0, -2.2)
+exclude_parent = true
+enabled = true
+
+[node name="HoldSocket" type="Marker3D" parent="PickupThrow"]
+unique_name_in_owner = true
+position = Vector3(0, 1.15, -0.65)
+
+[node name="InputAdapter" type="Node" parent="."]
+script = ExtResource("2_input")
+runner = NodePath("..")
+camera_rig = NodePath("../../CameraRig")
+race_session = NodePath("../../RaceSession")

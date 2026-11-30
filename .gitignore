@@ -1,0 +1,28 @@
+# Godot generated/import cache
+/game/.godot/
+/game/export/
+/game/.mono/
+
+# Builds and generated output
+/build/
+/dist/
+/out/
+/target/
+
+# Local tool caches and environments
+/.cache/
+/.venv/
+/venv/
+
+# OS/editor state
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.tmp
+
+# Blender autosaves/backups
+*.blend1
+*.blend2
+*.blend@

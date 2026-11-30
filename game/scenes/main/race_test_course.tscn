@@ -1,0 +1,149 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/components/blockout_box.tscn" id="1_box"]
+[ext_resource type="PackedScene" path="res://scenes/actors/runner.tscn" id="2_runner"]
+[ext_resource type="PackedScene" path="res://scenes/components/third_person_camera_rig.tscn" id="3_camera"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/moving_platform.tscn" id="4_platform"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/throwable_prop.tscn" id="5_prop"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/race_checkpoint.tscn" id="6_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/race_finish_line.tscn" id="7_finish"]
+[ext_resource type="PackedScene" path="res://scenes/ui/race_hud.tscn" id="8_hud"]
+[ext_resource type="Script" path="res://scripts/systems/race_session.gd" id="9_race_session"]
+[ext_resource type="Resource" path="res://data/race_rules_profile.tres" id="10_race_rules"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/blockout/neutral.tres" id="11_neutral"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/blockout/route.tres" id="12_route"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/blockout/hazard.tres" id="13_hazard"]
+[ext_resource type="StandardMaterial3D" path="res://assets/materials/blockout/landmark.tres" id="14_landmark"]
+
+[sub_resource type="Environment" id="Environment_test"]
+background_mode = 1
+background_color = Color(0.07, 0.09, 0.13, 1)
+ambient_light_source = 1
+ambient_light_color = Color(0.63, 0.69, 0.78, 1)
+ambient_light_energy = 0.55
+
+[node name="StackedBlockTestCourse" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_test")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.9, 0.6, 0)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="StartMarker" type="Marker3D" parent="."]
+position = Vector3(0, 0, 27)
+
+[node name="Runner" parent="." instance=ExtResource("2_runner")]
+position = Vector3(0, 0, 27)
+
+[node name="CameraRig" parent="." instance=ExtResource("3_camera")]
+
+[node name="RaceSession" type="Node" parent="."]
+script = ExtResource("9_race_session")
+runner = NodePath("../Runner")
+start_marker = NodePath("../StartMarker")
+rules_profile = ExtResource("10_race_rules")
+
+[node name="RaceHUD" parent="." instance=ExtResource("8_hud")]
+race_session = NodePath("../RaceSession")
+
+[node name="StartFloor" parent="." instance=ExtResource("1_box")]
+position = Vector3(0, -0.5, 17)
+dimensions = Vector3(14, 1, 28)
+surface_material = ExtResource("11_neutral")
+
+[node name="FarFloor" parent="." instance=ExtResource("1_box")]
+position = Vector3(0, -0.5, -14)
+dimensions = Vector3(14, 1, 28)
+surface_material = ExtResource("11_neutral")
+
+[node name="FinishFloor" parent="." instance=ExtResource("1_box")]
+position = Vector3(0, -0.5, -37)
+dimensions = Vector3(14, 1, 18)
+surface_material = ExtResource("11_neutral")
+
+[node name="LeftResidentialTower" parent="." instance=ExtResource("1_box")]
+position = Vector3(-14, 12, -4)
+dimensions = Vector3(12, 24, 48)
+surface_material = ExtResource("14_landmark")
+
+[node name="RightResidentialTower" parent="." instance=ExtResource("1_box")]
+position = Vector3(14, 15, -8)
+dimensions = Vector3(12, 30, 56)
+surface_material = ExtResource("14_landmark")
+
+[node name="UpperApartmentBlockA" parent="." instance=ExtResource("1_box")]
+position = Vector3(-11, 27, 9)
+dimensions = Vector3(6, 6, 20)
+surface_material = ExtResource("11_neutral")
+
+[node name="UpperApartmentBlockB" parent="." instance=ExtResource("1_box")]
+position = Vector3(11, 32, -22)
+dimensions = Vector3(6, 6, 20)
+surface_material = ExtResource("11_neutral")
+
+[node name="Hurdle" parent="." instance=ExtResource("1_box")]
+position = Vector3(0, 0.3, 21)
+dimensions = Vector3(2, 0.6, 0.7)
+surface_material = ExtResource("12_route")
+
+[node name="SlideGateLeft" parent="." instance=ExtResource("1_box")]
+position = Vector3(-1.55, 0.9, 12)
+dimensions = Vector3(0.35, 1.8, 0.4)
+surface_material = ExtResource("13_hazard")
+
+[node name="SlideGateRight" parent="." instance=ExtResource("1_box")]
+position = Vector3(1.55, 0.9, 12)
+dimensions = Vector3(0.35, 1.8, 0.4)
+surface_material = ExtResource("13_hazard")
+
+[node name="SlideGateBeam" parent="." instance=ExtResource("1_box")]
+position = Vector3(0, 1.72, 12)
+dimensions = Vector3(3.45, 0.36, 0.4)
+surface_material = ExtResource("13_hazard")
+
+[node name="CrateBumpTarget" parent="." instance=ExtResource("5_prop")]
+position = Vector3(2.2, 0.4, 7)
+
+[node name="MovingGapPlatform" parent="." instance=ExtResource("4_platform")]
+position = Vector3(0, 0.25, 1.5)
+
+[node name="NarrowShortcut" parent="." instance=ExtResource("1_box")]
+position = Vector3(5.1, 0.45, 1.5)
+dimensions = Vector3(1.3, 0.5, 3.0)
+surface_material = ExtResource("12_route")
+
+[node name="PostGapHurdle" parent="." instance=ExtResource("1_box")]
+position = Vector3(-2.6, 0.55, -6)
+dimensions = Vector3(1.2, 1.1, 1.0)
+surface_material = ExtResource("12_route")
+
+[node name="Checkpoint" parent="." instance=ExtResource("6_checkpoint")]
+position = Vector3(0, 0, -10)
+
+[node name="LaneDivider" parent="." instance=ExtResource("1_box")]
+position = Vector3(0, 0.7, -19)
+dimensions = Vector3(0.35, 1.4, 5)
+surface_material = ExtResource("13_hazard")
+
+[node name="FinishArchLeft" parent="." instance=ExtResource("1_box")]
+position = Vector3(-4, 1.6, -42)
+dimensions = Vector3(0.5, 3.2, 0.5)
+surface_material = ExtResource("12_route")
+
+[node name="FinishArchRight" parent="." instance=ExtResource("1_box")]
+position = Vector3(4, 1.6, -42)
+dimensions = Vector3(0.5, 3.2, 0.5)
+surface_material = ExtResource("12_route")
+
+[node name="FinishArchTop" parent="." instance=ExtResource("1_box")]
+position = Vector3(0, 3.2, -42)
+dimensions = Vector3(8.5, 0.5, 0.5)
+surface_material = ExtResource("12_route")
+
+[node name="FinishLine" parent="." instance=ExtResource("7_finish")]
+position = Vector3(0, 0, -43)
+race_session = NodePath("../RaceSession")

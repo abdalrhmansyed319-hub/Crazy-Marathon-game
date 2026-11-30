@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RunnerMovementProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/runner_movement_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+walk_speed = 4.0
+run_speed = 6.5
+sprint_speed = 9.0
+ground_acceleration = 18.0
+ground_braking = 22.0
+air_acceleration = 6.0
+gravity = 18.0
+jump_speed = 7.2
+jump_buffer_seconds = 0.1
+coyote_seconds = 0.1
+slide_duration_seconds = 0.7
+slide_minimum_speed = 4.5
+slide_friction = 2.5
+slide_steering = 3.0
+standing_capsule_height = 1.8
+sliding_capsule_height = 0.95
+capsule_radius = 0.35
+turn_response = 14.0
+fall_reset_height = -15.0

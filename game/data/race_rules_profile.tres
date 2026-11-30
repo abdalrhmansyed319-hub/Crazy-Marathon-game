@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="RaceRulesProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/race_rules_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+countdown_seconds = 3.0
+time_limit_seconds = 180.0
