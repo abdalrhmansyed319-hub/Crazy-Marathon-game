@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Approximate CPU review still, NOT a Godot screenshot or PBR render.
+
+Requires numpy and Pillow. Samples one base-color texel per triangle and uses
+painter sorting; normal maps, transparency, filtering and exact occlusion are
+not simulated. Intended for coarse deformation/forward-direction review only.
+"""
+import argparse
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw
+import toast_pipeline as gltf
+import rig_probe
+
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('--asset',type=Path,required=True);ap.add_argument('--texture',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);ap.add_argument('--animation',default='');ap.add_argument('--phase',type=float,default=0);ap.add_argument('--view',choices=['front','back','side'],default='front');args=ap.parse_args()
+    data=args.asset.read_bytes();doc,binary=gltf.read_glb(data); nodes=doc['nodes'];parents={c:i for i,n in enumerate(nodes) for c in n.get('children',[])}
+    attrs=doc['meshes'][0]['primitives'][0]['attributes'];pos=np.asarray(gltf.accessor(doc,binary,attrs['POSITION']));uv=np.asarray(gltf.accessor(doc,binary,attrs['TEXCOORD_0']))
+    ids=np.asarray(gltf.accessor(doc,binary,attrs['JOINTS_0']));weights=np.asarray(gltf.accessor(doc,binary,attrs['WEIGHTS_0']));tri=np.asarray(gltf.accessor(doc,binary,doc['meshes'][0]['primitives'][0]['indices'])).reshape(-1,3)
+    bind=[np.array(x).reshape((4,4),order='F') for x in gltf.accessor(doc,binary,doc['skins'][0]['inverseBindMatrices'])];joints=doc['skins'][0]['joints'];pt=np.c_[pos,np.ones(len(pos))]
+    pose={}
+    if args.animation:
+        anim=next(a for a in doc.get('animations',[]) if a['name']==args.animation)
+        for ch in anim['channels']:
+            sampler=anim['samplers'][ch['sampler']];values=gltf.accessor(doc,binary,sampler['output']);frame=round(np.clip(args.phase,0,1)*(len(values)-1));pose[(ch['target']['node'],ch['target']['path'])]=values[frame]
+    cache={}
+    def world(i):
+        if i not in cache:
+            n=dict(nodes[i])
+            for key in ('rotation','translation','scale'):
+                if (i,key) in pose:n[key]=pose[(i,key)]
+            m=rig_probe.transform(n);cache[i]=world(parents[i])@m if i in parents else m
+        return cache[i]
+    vertices=np.zeros((len(pos),4))
+    for j,ni in enumerate(joints):
+        w=np.sum(np.where(ids==j,weights,0),axis=1);vertices+=w[:,None]*((world(ni)@bind[j]@pt.T).T)
+    texture=np.asarray(Image.open(args.texture).convert('RGB'));h,w,_=texture.shape;texuv=uv[tri].mean(axis=1);colors=texture[(np.mod(texuv[:,1],1)*(h-1)).astype(int),(np.mod(texuv[:,0],1)*(w-1)).astype(int)]
+    if args.view=='front':screen_x=vertices[:,0];depth=vertices[:,2]
+    elif args.view=='back':screen_x=-vertices[:,0];depth=-vertices[:,2]
+    else:screen_x=vertices[:,2];depth=-vertices[:,0]
+    xy=np.column_stack((360+screen_x*350,650-vertices[:,1]*350)).astype(int);order=np.argsort(depth[tri].mean(axis=1));image=Image.new('RGB',(720,720),(42,47,54));draw=ImageDraw.Draw(image)
+    draw.line((0,650,720,650),fill=(120,125,130),width=2)
+    for i in order:draw.polygon([tuple(x) for x in xy[tri[i]]],fill=tuple(int(v) for v in colors[i]))
+    args.output.parent.mkdir(parents=True,exist_ok=True);image.save(args.output)
+    print('CPU diagnostic (not Godot/PBR):',args.output)
+
+if __name__=='__main__':main()
