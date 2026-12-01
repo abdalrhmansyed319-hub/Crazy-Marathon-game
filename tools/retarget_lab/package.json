@@ -1,0 +1,9 @@
+{
+  "name": "toast-retarget-diagnostic",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@three-ws/retarget": "0.1.2",
+    "three": "0.187.0"
+  }
+}
