@@ -1,0 +1,798 @@
+{
+  "source_sha256": "aa2a23b71ff071d0e652e4a7b20476fa05df0ef193c37d9f1ea8e1ef985ae424",
+  "method": "Sphere radius 0.12 glTF units about each joint, surface vertices only, raw direct weights; not anatomical segmentation. Bind residual compares global-rest x inverse-bind to identity.",
+  "weight_sum_min": 0.9999998491257429,
+  "weight_sum_max": 1.0000001341104507,
+  "rows": [
+    {
+      "skin_joint_index": 0,
+      "node_index": 28,
+      "name": "Bone_000",
+      "bind_identity_max_abs_error": 6.980084682377694e-08,
+      "global_basis_orthonormal_max_abs_error": 1.1102230246251565e-16,
+      "global_basis_determinant": 0.9999999999999999,
+      "direct_weight_sum": 307.96650283501367,
+      "direct_weight_max": 0.6629278063774109,
+      "surface_vertices_within_0_12": 29,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_000",
+          "mean": 0.54420906613613
+        },
+        {
+          "joint": "Bone_015",
+          "mean": 0.19446828999909863
+        },
+        {
+          "joint": "Bone_010",
+          "mean": 0.1468164291230817
+        },
+        {
+          "joint": "Bone_001",
+          "mean": 0.11312967757212705
+        },
+        {
+          "joint": "Bone_005",
+          "mean": 0.0013765533036223195
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 1.0
+    },
+    {
+      "skin_joint_index": 1,
+      "node_index": 27,
+      "name": "Bone_001",
+      "bind_identity_max_abs_error": 1.4716019105656518e-07,
+      "global_basis_orthonormal_max_abs_error": 1.1920928633113448e-07,
+      "global_basis_determinant": 0.9999999403953547,
+      "direct_weight_sum": 166.60342100633716,
+      "direct_weight_max": 0.701102614402771,
+      "surface_vertices_within_0_12": 184,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_010",
+          "mean": 0.5593162879914694
+        },
+        {
+          "joint": "Bone_000",
+          "mean": 0.26579228403937555
+        },
+        {
+          "joint": "Bone_001",
+          "mean": 0.15247112411357785
+        },
+        {
+          "joint": "Bone_015",
+          "mean": 0.02223475232186383
+        },
+        {
+          "joint": "Bone_009",
+          "mean": 0.00018556137397156462
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 1.0
+    },
+    {
+      "skin_joint_index": 2,
+      "node_index": 16,
+      "name": "Bone_005",
+      "bind_identity_max_abs_error": 1.501638614448466e-07,
+      "global_basis_orthonormal_max_abs_error": 1.9768332903957742e-07,
+      "global_basis_determinant": 1.000000178813934,
+      "direct_weight_sum": 153.0370223566788,
+      "direct_weight_max": 0.5692484974861145,
+      "surface_vertices_within_0_12": 0,
+      "nearby_mean_weights": [],
+      "nearby_blended_fraction_over_0_05": null
+    },
+    {
+      "skin_joint_index": 3,
+      "node_index": 15,
+      "name": "Bone_004",
+      "bind_identity_max_abs_error": 1.723333538095062e-07,
+      "global_basis_orthonormal_max_abs_error": 2.0108364329196604e-07,
+      "global_basis_determinant": 1.0000001788139339,
+      "direct_weight_sum": 273.64950630681415,
+      "direct_weight_max": 0.6531866192817688,
+      "surface_vertices_within_0_12": 0,
+      "nearby_mean_weights": [],
+      "nearby_blended_fraction_over_0_05": null
+    },
+    {
+      "skin_joint_index": 4,
+      "node_index": 14,
+      "name": "Bone_003",
+      "bind_identity_max_abs_error": 1.698500634583766e-07,
+      "global_basis_orthonormal_max_abs_error": 4.1307683251723404e-07,
+      "global_basis_determinant": 1.0000004172325696,
+      "direct_weight_sum": 465.59780989748106,
+      "direct_weight_max": 0.6722807884216309,
+      "surface_vertices_within_0_12": 0,
+      "nearby_mean_weights": [],
+      "nearby_blended_fraction_over_0_05": null
+    },
+    {
+      "skin_joint_index": 5,
+      "node_index": 13,
+      "name": "Bone_002",
+      "bind_identity_max_abs_error": 1.9168707199312962e-07,
+      "global_basis_orthonormal_max_abs_error": 4.873872139210533e-07,
+      "global_basis_determinant": 1.0000004768372315,
+      "direct_weight_sum": 417.5005607033672,
+      "direct_weight_max": 0.47447633743286133,
+      "surface_vertices_within_0_12": 42,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_002",
+          "mean": 0.33273168759686605
+        },
+        {
+          "joint": "Bone_023",
+          "mean": 0.32223999358358835
+        },
+        {
+          "joint": "Bone_003",
+          "mean": 0.24264796858742124
+        },
+        {
+          "joint": "Bone_028",
+          "mean": 0.09758666785256494
+        },
+        {
+          "joint": "Bone_017",
+          "mean": 0.004793692003225996
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 1.0
+    },
+    {
+      "skin_joint_index": 6,
+      "node_index": 2,
+      "name": "Bone_018",
+      "bind_identity_max_abs_error": 2.5369774607660045e-07,
+      "global_basis_orthonormal_max_abs_error": 4.2133521604981183e-07,
+      "global_basis_determinant": 1.0000004172325583,
+      "direct_weight_sum": 276.05077191413875,
+      "direct_weight_max": 0.2270822525024414,
+      "surface_vertices_within_0_12": 0,
+      "nearby_mean_weights": [],
+      "nearby_blended_fraction_over_0_05": null
+    },
+    {
+      "skin_joint_index": 7,
+      "node_index": 1,
+      "name": "Bone_017",
+      "bind_identity_max_abs_error": 2.980538433838831e-07,
+      "global_basis_orthonormal_max_abs_error": 3.937851043023244e-07,
+      "global_basis_determinant": 1.0000002980232188,
+      "direct_weight_sum": 6932.805601554865,
+      "direct_weight_max": 0.8307167291641235,
+      "surface_vertices_within_0_12": 0,
+      "nearby_mean_weights": [],
+      "nearby_blended_fraction_over_0_05": null
+    },
+    {
+      "skin_joint_index": 8,
+      "node_index": 0,
+      "name": "Bone_016",
+      "bind_identity_max_abs_error": 2.5013046981575693e-07,
+      "global_basis_orthonormal_max_abs_error": 2.745757963218409e-07,
+      "global_basis_determinant": 1.0000001788138972,
+      "direct_weight_sum": 3032.1457575575623,
+      "direct_weight_max": 0.7845021486282349,
+      "surface_vertices_within_0_12": 0,
+      "nearby_mean_weights": [],
+      "nearby_blended_fraction_over_0_05": null
+    },
+    {
+      "skin_joint_index": 9,
+      "node_index": 7,
+      "name": "Bone_023",
+      "bind_identity_max_abs_error": 1.7092506146565434e-07,
+      "global_basis_orthonormal_max_abs_error": 8.48409042353282e-07,
+      "global_basis_determinant": 1.0000006556512373,
+      "direct_weight_sum": 7729.147985407428,
+      "direct_weight_max": 0.9980320930480957,
+      "surface_vertices_within_0_12": 0,
+      "nearby_mean_weights": [],
+      "nearby_blended_fraction_over_0_05": null
+    },
+    {
+      "skin_joint_index": 10,
+      "node_index": 6,
+      "name": "Bone_022",
+      "bind_identity_max_abs_error": 1.6776236733129224e-07,
+      "global_basis_orthonormal_max_abs_error": 4.659201178203176e-07,
+      "global_basis_determinant": 1.0000002980231766,
+      "direct_weight_sum": 21.12158342164912,
+      "direct_weight_max": 0.20917288959026337,
+      "surface_vertices_within_0_12": 796,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_023",
+          "mean": 0.8846475620468582
+        },
+        {
+          "joint": "Bone_021",
+          "mean": 0.08455779867248356
+        },
+        {
+          "joint": "Bone_022",
+          "mean": 0.023149468556433173
+        },
+        {
+          "joint": "Bone_015",
+          "mean": 0.006287113288919097
+        },
+        {
+          "joint": "Bone_017",
+          "mean": 0.0013580649706020824
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.24748743718592964
+    },
+    {
+      "skin_joint_index": 11,
+      "node_index": 5,
+      "name": "Bone_021",
+      "bind_identity_max_abs_error": 1.4897186536268567e-07,
+      "global_basis_orthonormal_max_abs_error": 4.3510008196356864e-07,
+      "global_basis_determinant": 1.0000002384184996,
+      "direct_weight_sum": 885.317732654541,
+      "direct_weight_max": 1.0,
+      "surface_vertices_within_0_12": 1051,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_023",
+          "mean": 0.6386386309169964
+        },
+        {
+          "joint": "Bone_021",
+          "mean": 0.3299718213425439
+        },
+        {
+          "joint": "Bone_022",
+          "mean": 0.019973564204096628
+        },
+        {
+          "joint": "Bone_015",
+          "mean": 0.007192210779517807
+        },
+        {
+          "joint": "Bone_020",
+          "mean": 0.0038877724866262266
+        },
+        {
+          "joint": "Bone_019",
+          "mean": 0.0003360067325848891
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.21788772597526165
+    },
+    {
+      "skin_joint_index": 12,
+      "node_index": 4,
+      "name": "Bone_020",
+      "bind_identity_max_abs_error": 2.0969326464115312e-07,
+      "global_basis_orthonormal_max_abs_error": 4.826984723038663e-07,
+      "global_basis_determinant": 1.0000002384184996,
+      "direct_weight_sum": 423.26011564316286,
+      "direct_weight_max": 0.5586109161376953,
+      "surface_vertices_within_0_12": 1582,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_021",
+          "mean": 0.4158501185396717
+        },
+        {
+          "joint": "Bone_020",
+          "mean": 0.1970464155913078
+        },
+        {
+          "joint": "Bone_019",
+          "mean": 0.1828942833138352
+        },
+        {
+          "joint": "Bone_015",
+          "mean": 0.17984553728359792
+        },
+        {
+          "joint": "Bone_023",
+          "mean": 0.024219052830852884
+        },
+        {
+          "joint": "Bone_022",
+          "mean": 0.00014460142392061143
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.8678887484197219
+    },
+    {
+      "skin_joint_index": 13,
+      "node_index": 3,
+      "name": "Bone_019",
+      "bind_identity_max_abs_error": 2.1966444674337282e-07,
+      "global_basis_orthonormal_max_abs_error": 5.16647325143893e-07,
+      "global_basis_determinant": 0.9999999999998817,
+      "direct_weight_sum": 783.8498574812184,
+      "direct_weight_max": 0.9994691014289856,
+      "surface_vertices_within_0_12": 1794,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_019",
+          "mean": 0.43437471910374115
+        },
+        {
+          "joint": "Bone_020",
+          "mean": 0.22318571344828608
+        },
+        {
+          "joint": "Bone_021",
+          "mean": 0.19231790708847252
+        },
+        {
+          "joint": "Bone_015",
+          "mean": 0.13637884825165927
+        },
+        {
+          "joint": "Bone_023",
+          "mean": 0.01374282113333786
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.9632107023411371
+    },
+    {
+      "skin_joint_index": 14,
+      "node_index": 12,
+      "name": "Bone_028",
+      "bind_identity_max_abs_error": 1.5953750364013086e-07,
+      "global_basis_orthonormal_max_abs_error": 6.529912159880524e-07,
+      "global_basis_determinant": 1.0000004768372175,
+      "direct_weight_sum": 5027.333527884912,
+      "direct_weight_max": 0.999584972858429,
+      "surface_vertices_within_0_12": 0,
+      "nearby_mean_weights": [],
+      "nearby_blended_fraction_over_0_05": null
+    },
+    {
+      "skin_joint_index": 15,
+      "node_index": 11,
+      "name": "Bone_027",
+      "bind_identity_max_abs_error": 1.7586773015665358e-07,
+      "global_basis_orthonormal_max_abs_error": 4.2567338698340507e-07,
+      "global_basis_determinant": 1.0000004768372173,
+      "direct_weight_sum": 17.980963107853313,
+      "direct_weight_max": 0.17337334156036377,
+      "surface_vertices_within_0_12": 830,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_028",
+          "mean": 0.8511435425335384
+        },
+        {
+          "joint": "Bone_026",
+          "mean": 0.12119664859397657
+        },
+        {
+          "joint": "Bone_027",
+          "mean": 0.02017939925396812
+        },
+        {
+          "joint": "Bone_010",
+          "mean": 0.0062281625232791125
+        },
+        {
+          "joint": "Bone_017",
+          "mean": 0.0012517424822078053
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.25301204819277107
+    },
+    {
+      "skin_joint_index": 16,
+      "node_index": 10,
+      "name": "Bone_026",
+      "bind_identity_max_abs_error": 2.1152962403903075e-07,
+      "global_basis_orthonormal_max_abs_error": 6.550415025952105e-07,
+      "global_basis_determinant": 1.000000834465299,
+      "direct_weight_sum": 866.9123207744997,
+      "direct_weight_max": 1.0,
+      "surface_vertices_within_0_12": 921,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_028",
+          "mean": 0.6128110620360033
+        },
+        {
+          "joint": "Bone_026",
+          "mean": 0.3592989480102194
+        },
+        {
+          "joint": "Bone_027",
+          "mean": 0.019367471566831038
+        },
+        {
+          "joint": "Bone_010",
+          "mean": 0.0072211800603854326
+        },
+        {
+          "joint": "Bone_025",
+          "mean": 0.0012914627885820605
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.24104234527687296
+    },
+    {
+      "skin_joint_index": 17,
+      "node_index": 9,
+      "name": "Bone_025",
+      "bind_identity_max_abs_error": 1.3986954394695772e-07,
+      "global_basis_orthonormal_max_abs_error": 7.298328208449334e-07,
+      "global_basis_determinant": 1.0000008344652993,
+      "direct_weight_sum": 503.61215120543056,
+      "direct_weight_max": 0.6212018728256226,
+      "surface_vertices_within_0_12": 1478,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_026",
+          "mean": 0.4041882538591437
+        },
+        {
+          "joint": "Bone_025",
+          "mean": 0.23188341102981955
+        },
+        {
+          "joint": "Bone_010",
+          "mean": 0.17006609685270366
+        },
+        {
+          "joint": "Bone_024",
+          "mean": 0.11442528593633387
+        },
+        {
+          "joint": "Bone_028",
+          "mean": 0.07938350556911056
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.8335588633288228
+    },
+    {
+      "skin_joint_index": 18,
+      "node_index": 8,
+      "name": "Bone_024",
+      "bind_identity_max_abs_error": 1.9872777523577412e-07,
+      "global_basis_orthonormal_max_abs_error": 7.298325870319644e-07,
+      "global_basis_determinant": 1.000000834465299,
+      "direct_weight_sum": 738.8395812384551,
+      "direct_weight_max": 0.9657529592514038,
+      "surface_vertices_within_0_12": 1777,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_024",
+          "mean": 0.4145714589898418
+        },
+        {
+          "joint": "Bone_025",
+          "mean": 0.2691337419741933
+        },
+        {
+          "joint": "Bone_026",
+          "mean": 0.13518735212545444
+        },
+        {
+          "joint": "Bone_010",
+          "mean": 0.1291677396687887
+        },
+        {
+          "joint": "Bone_028",
+          "mean": 0.05193971549687497
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.9938097917839055
+    },
+    {
+      "skin_joint_index": 19,
+      "node_index": 21,
+      "name": "Bone_010",
+      "bind_identity_max_abs_error": 1.727834102940551e-07,
+      "global_basis_orthonormal_max_abs_error": 2.0724011839945433e-07,
+      "global_basis_determinant": 1.0000002980232445,
+      "direct_weight_sum": 2284.5349177601747,
+      "direct_weight_max": 1.0,
+      "surface_vertices_within_0_12": 643,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_010",
+          "mean": 0.8460088908950426
+        },
+        {
+          "joint": "Bone_000",
+          "mean": 0.08923919829441282
+        },
+        {
+          "joint": "Bone_001",
+          "mean": 0.055684551901982814
+        },
+        {
+          "joint": "Bone_028",
+          "mean": 0.006088254843298259
+        },
+        {
+          "joint": "Bone_015",
+          "mean": 0.002509194620143373
+        },
+        {
+          "joint": "Bone_009",
+          "mean": 0.00041539064194090247
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.48367029548989116
+    },
+    {
+      "skin_joint_index": 20,
+      "node_index": 20,
+      "name": "Bone_009",
+      "bind_identity_max_abs_error": 1.8047463659645202e-07,
+      "global_basis_orthonormal_max_abs_error": 2.1268669114782313e-07,
+      "global_basis_determinant": 1.0000002384185818,
+      "direct_weight_sum": 192.2538823440118,
+      "direct_weight_max": 0.16789722442626953,
+      "surface_vertices_within_0_12": 673,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_010",
+          "mean": 0.6288010442344386
+        },
+        {
+          "joint": "Bone_008",
+          "mean": 0.30486976479865024
+        },
+        {
+          "joint": "Bone_009",
+          "mean": 0.0628436077796535
+        },
+        {
+          "joint": "Bone_006",
+          "mean": 0.0032627887573760186
+        },
+        {
+          "joint": "Bone_000",
+          "mean": 0.0001849008044369801
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.6300148588410104
+    },
+    {
+      "skin_joint_index": 21,
+      "node_index": 19,
+      "name": "Bone_008",
+      "bind_identity_max_abs_error": 2.172514627797199e-07,
+      "global_basis_orthonormal_max_abs_error": 1.7644119876258912e-07,
+      "global_basis_determinant": 1.0000001788139228,
+      "direct_weight_sum": 4985.325746607072,
+      "direct_weight_max": 0.9928722977638245,
+      "surface_vertices_within_0_12": 1621,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_008",
+          "mean": 0.820604527184141
+        },
+        {
+          "joint": "Bone_010",
+          "mean": 0.10516729258567631
+        },
+        {
+          "joint": "Bone_009",
+          "mean": 0.06842155466379023
+        },
+        {
+          "joint": "Bone_006",
+          "mean": 0.005800867836414948
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.7119062307217767
+    },
+    {
+      "skin_joint_index": 22,
+      "node_index": 18,
+      "name": "Bone_007",
+      "bind_identity_max_abs_error": 1.146445722311138e-07,
+      "global_basis_orthonormal_max_abs_error": 3.269185622212234e-07,
+      "global_basis_determinant": 0.9999998211860228,
+      "direct_weight_sum": 54.19459405899397,
+      "direct_weight_max": 0.1711968630552292,
+      "surface_vertices_within_0_12": 262,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_008",
+          "mean": 0.8016721946365051
+        },
+        {
+          "joint": "Bone_006",
+          "mean": 0.14628204530307612
+        },
+        {
+          "joint": "Bone_007",
+          "mean": 0.05202868359895665
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.7748091603053435
+    },
+    {
+      "skin_joint_index": 23,
+      "node_index": 17,
+      "name": "Bone_006",
+      "bind_identity_max_abs_error": 1.1278488324671096e-07,
+      "global_basis_orthonormal_max_abs_error": 3.269185747667436e-07,
+      "global_basis_determinant": 0.9999998211860227,
+      "direct_weight_sum": 546.2305237304681,
+      "direct_weight_max": 0.8439775705337524,
+      "surface_vertices_within_0_12": 544,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_008",
+          "mean": 0.4937091763679157
+        },
+        {
+          "joint": "Bone_006",
+          "mean": 0.45109222474574756
+        },
+        {
+          "joint": "Bone_007",
+          "mean": 0.05519860909493325
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.9852941176470589
+    },
+    {
+      "skin_joint_index": 24,
+      "node_index": 26,
+      "name": "Bone_015",
+      "bind_identity_max_abs_error": 1.7396772111583666e-07,
+      "global_basis_orthonormal_max_abs_error": 5.369104999486396e-07,
+      "global_basis_determinant": 0.9999995827675066,
+      "direct_weight_sum": 4433.895529161979,
+      "direct_weight_max": 1.0,
+      "surface_vertices_within_0_12": 722,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_015",
+          "mean": 0.950666038035686
+        },
+        {
+          "joint": "Bone_000",
+          "mean": 0.034765263105411046
+        },
+        {
+          "joint": "Bone_023",
+          "mean": 0.007533830147015042
+        },
+        {
+          "joint": "Bone_001",
+          "mean": 0.004599854583807491
+        },
+        {
+          "joint": "Bone_005",
+          "mean": 0.0019287260846973981
+        },
+        {
+          "joint": "Bone_014",
+          "mean": 0.00035480410397741903
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.27146814404432135
+    },
+    {
+      "skin_joint_index": 25,
+      "node_index": 25,
+      "name": "Bone_014",
+      "bind_identity_max_abs_error": 1.7892526575252742e-07,
+      "global_basis_orthonormal_max_abs_error": 5.108015983523728e-07,
+      "global_basis_determinant": 0.9999995231628868,
+      "direct_weight_sum": 156.98450503922504,
+      "direct_weight_max": 0.12110783904790878,
+      "surface_vertices_within_0_12": 934,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_015",
+          "mean": 0.5614395301461985
+        },
+        {
+          "joint": "Bone_013",
+          "mean": 0.38701133185394837
+        },
+        {
+          "joint": "Bone_014",
+          "mean": 0.04337840142876221
+        },
+        {
+          "joint": "Bone_011",
+          "mean": 0.008079789431588186
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.6916488222698073
+    },
+    {
+      "skin_joint_index": 26,
+      "node_index": 24,
+      "name": "Bone_013",
+      "bind_identity_max_abs_error": 1.9204977932194255e-07,
+      "global_basis_orthonormal_max_abs_error": 3.550375901051339e-07,
+      "global_basis_determinant": 0.9999996423721195,
+      "direct_weight_sum": 5015.076136143063,
+      "direct_weight_max": 0.9868304133415222,
+      "surface_vertices_within_0_12": 1606,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_013",
+          "mean": 0.7719194414847963
+        },
+        {
+          "joint": "Bone_015",
+          "mean": 0.16190784749899198
+        },
+        {
+          "joint": "Bone_014",
+          "mean": 0.058633260551264804
+        },
+        {
+          "joint": "Bone_011",
+          "mean": 0.0075394563486686226
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.8592777085927771
+    },
+    {
+      "skin_joint_index": 27,
+      "node_index": 23,
+      "name": "Bone_012",
+      "bind_identity_max_abs_error": 1.599746347224645e-07,
+      "global_basis_orthonormal_max_abs_error": 4.80856441553712e-07,
+      "global_basis_determinant": 0.9999995231628718,
+      "direct_weight_sum": 65.26348596705793,
+      "direct_weight_max": 0.15012583136558533,
+      "surface_vertices_within_0_12": 95,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_013",
+          "mean": 0.745014384545778
+        },
+        {
+          "joint": "Bone_011",
+          "mean": 0.19689814260131436
+        },
+        {
+          "joint": "Bone_012",
+          "mean": 0.05806584412624177
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.7894736842105263
+    },
+    {
+      "skin_joint_index": 28,
+      "node_index": 22,
+      "name": "Bone_011",
+      "bind_identity_max_abs_error": 1.6783568579370467e-07,
+      "global_basis_orthonormal_max_abs_error": 2.4243789331634957e-07,
+      "global_basis_determinant": 0.9999998807906124,
+      "direct_weight_sum": 617.5083560324274,
+      "direct_weight_max": 0.7512049078941345,
+      "surface_vertices_within_0_12": 355,
+      "nearby_mean_weights": [
+        {
+          "joint": "Bone_011",
+          "mean": 0.4763402316352012
+        },
+        {
+          "joint": "Bone_013",
+          "mean": 0.4674553170170582
+        },
+        {
+          "joint": "Bone_012",
+          "mean": 0.05620446250327981
+        }
+      ],
+      "nearby_blended_fraction_over_0_05": 0.9661971830985916
+    }
+  ]
+}

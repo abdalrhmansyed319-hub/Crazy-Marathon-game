@@ -1,0 +1,104 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/anatomical_diagnosis.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
+albedo_color = Color(0.22, 0.25, 0.28, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+material = SubResource("GroundMaterial")
+size = Vector2(8, 8)
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.12, 0.14, 0.17, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.9, 0.93, 1, 1)
+ambient_light_energy = 0.8
+
+[node name="AnatomicalDiagnosis" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Character" type="Node3D" parent="."]
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="RigLines" type="MeshInstance3D" parent="."]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("GroundMesh")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -35, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+fov = 38.0
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="CanvasLayer"]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 420.0
+offset_bottom = 700.0
+
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/Panel"]
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="CanvasLayer/Panel/Margin"]
+
+[node name="Title" type="Label" parent="CanvasLayer/Panel/Margin/Rows"]
+text = "ANATOMICAL DIAGNOSIS — UNAPPROVED"
+
+[node name="Status" type="Label" parent="CanvasLayer/Panel/Margin/Rows"]
+custom_minimum_size = Vector2(0, 55)
+text = "Loading original GLB..."
+autowrap_mode = 2
+
+[node name="Instructions" type="Label" parent="CanvasLayer/Panel/Margin/Rows"]
+text = "One joint at a time. 1 front, 2 side, 3 back, 4 three-quarter. R neutral."
+autowrap_mode = 2
+
+[node name="Hierarchy" type="ItemList" parent="CanvasLayer/Panel/Margin/Rows"]
+custom_minimum_size = Vector2(365, 365)
+size_flags_vertical = 3
+
+[node name="AxisRow" type="HBoxContainer" parent="CanvasLayer/Panel/Margin/Rows"]
+
+[node name="AxisLabel" type="Label" parent="CanvasLayer/Panel/Margin/Rows/AxisRow"]
+text = "Rotation axis: "
+
+[node name="Axis" type="OptionButton" parent="CanvasLayer/Panel/Margin/Rows/AxisRow"]
+size_flags_horizontal = 3
+
+[node name="AngleText" type="Label" parent="CanvasLayer/Panel/Margin/Rows"]
+text = "Angle: 0° (neutral)"
+
+[node name="Angle" type="HSlider" parent="CanvasLayer/Panel/Margin/Rows"]
+min_value = -10.0
+max_value = 10.0
+step = 1.0
+value = 0.0
+
+[node name="Reset" type="Button" parent="CanvasLayer/Panel/Margin/Rows"]
+text = "Reset neutral (R)"
+
+[node name="ShowNames" type="CheckBox" parent="CanvasLayer/Panel/Margin/Rows"]
+button_pressed = true
+text = "Show bone names"
+
+[node name="Slow" type="CheckBox" parent="CanvasLayer/Panel/Margin/Rows"]
+text = "Slow oscillation of selected joint"
+
+[node name="Compare" type="Button" parent="CanvasLayer/Panel/Margin/Rows"]
+text = "Switch to opposite-side candidate (restores neutral)"

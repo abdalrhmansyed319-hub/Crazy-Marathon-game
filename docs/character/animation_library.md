@@ -1,5 +1,7 @@
 # Animation library and exact status
 
+**Quality reset: all six experimental clips are defective, rejected for production, and preserved only for historical reference. Do not use them as approved movement.** The current work is [Milestone 01.3 rig diagnosis](milestone_01_3_anatomical_map.md).
+
 **The milestone is not complete.** The original, user-approved `idle_prototype` remains unchanged. Six new clips are **experimental, not approved**, and were generated on a separate derived GLB from provisional joint interpretations. They have passed data and headless playback tests; they have not been reviewed as moving animations in graphical Godot or on Android. Static CPU diagnostic stills are approximate, not Godot screenshots or proof of polish.
 
 ## Available clips

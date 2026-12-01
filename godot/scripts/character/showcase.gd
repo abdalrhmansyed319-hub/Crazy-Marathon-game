@@ -14,7 +14,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_update_camera()
-	label.text = "SUPER TOAST — EXPERIMENTAL MOTION / NOT APPROVED\nWASD move · Shift run · Space jump · LMB attack · E interact · R reset\nRight-drag orbit · 1 walk  2 run  3 jump start  4 air  5 land  6 attack · N neutral · I resume\nState: %s | Clip: %s\n%s" % [toast.gameplay_state, toast.animation.current_clip, toast.status_message]
+	label.text = "SUPER TOAST — DEFECTIVE EXPERIMENTAL MOTION / DO NOT USE\nWASD move · Shift run · Space jump · LMB attack · E interact · R reset\nRight-drag orbit · 1 walk  2 run  3 jump start  4 air  5 land  6 attack · N neutral · I resume\nState: %s | Clip: %s\n%s" % [toast.gameplay_state, toast.animation.current_clip, toast.status_message]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:

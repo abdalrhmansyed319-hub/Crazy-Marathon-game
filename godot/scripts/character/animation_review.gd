@@ -13,7 +13,7 @@ func _ready() -> void:
 	toast.preview_neutral()
 
 func _process(_delta: float) -> void:
-	label.text = "ANIMATION REVIEW — EXPERIMENTAL / NOT APPROVED\nN neutral · I approved idle · 1 walk · 2 run · 3 jump start · 4 jump loop · 5 landing · 6 attack\nPress a key again to replay one-shots. Fixed camera and lighting; inspect in a graphical Godot build.\nClip: %s" % toast.animation.current_clip
+	label.text = "ANIMATION REVIEW — DEFECTIVE EXPERIMENT / DO NOT USE\nN neutral · I approved idle · 1 walk · 2 run · 3 jump start · 4 jump loop · 5 landing · 6 attack\nPress a key again to replay one-shots. Fixed camera and lighting; inspect in a graphical Godot build.\nClip: %s" % toast.animation.current_clip
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
