@@ -10,8 +10,8 @@ import math
 import struct
 from pathlib import Path
 import toast_pipeline as base
-import rig_probe
 import numpy as np
+from foot_contact_solver import FootSolver, gait_target
 
 # Each tuple is (joint, world-rest X rotation, independent beat angles in degrees).
 # Timing is expressed as normalized clip phase; no root channels are emitted.
@@ -30,9 +30,9 @@ PROFILES = {
         ('Bone_021',[2,4,5,3,2,1,2]), ('Bone_026',[3,2,1,2,4,5,3]),
         ('Bone_005',[2,2,2,2,2,2,2])]),
     'jump_start': (0.5, False, [
-        ('Bone_010',[0,3,7,5,-5,-8,0]), ('Bone_015',[0,3,7,5,-5,-8,0]),
-        ('Bone_009',[0,-4,-9,-6,4,6,0]), ('Bone_014',[0,-4,-9,-6,4,6,0]),
-        ('Bone_023',[0,-1,-2,0,4,5,2]), ('Bone_028',[0,-1,-2,0,4,5,2])]),
+        ('Bone_010',[0,7,-8,-5,-3,-1,0]), ('Bone_015',[0,7,-8,-5,-3,-1,0]),
+        ('Bone_009',[0,-9,6,4,2,1,0]), ('Bone_014',[0,-9,6,4,2,1,0]),
+        ('Bone_023',[0,-2,5,4,3,2,0]), ('Bone_028',[0,-2,5,4,3,2,0])]),
     'jump_loop': (0.8, True, [
         ('Bone_010',[5,6,5,4,5,6,5]), ('Bone_015',[-5,-4,-5,-6,-5,-4,-5]),
         ('Bone_009',[-6,-5,-6,-7,-6,-5,-6]), ('Bone_014',[-4,-3,-4,-5,-4,-3,-4]),
@@ -42,8 +42,8 @@ PROFILES = {
         ('Bone_009',[3,-4,-10,-8,-4,-1,0]), ('Bone_014',[3,-4,-10,-8,-4,-1,0]),
         ('Bone_023',[4,1,-3,-2,1,1,0]), ('Bone_028',[4,1,-3,-2,1,1,0])]),
     'basic_attack': (0.7, False, [
-        ('Bone_023',[0,-3,-6,10,7,2,0]), ('Bone_021',[0,4,8,-8,-4,2,0]),
-        ('Bone_028',[0,1,2,3,2,1,0]), ('Bone_010',[0,1,2,1,0,0,0])]),
+        ('Bone_023',[0,-4,-8,14,10,3,0]), ('Bone_021',[0,4,9,-10,-5,2,0]),
+        ('Bone_028',[0,1,3,4,2,1,0])]),
 }
 
 
@@ -69,6 +69,7 @@ def main():
     if mapping['source_sha256']!=base.EXPECTED_SHA: raise ValueError('Probe report mismatch')
     joint_info={x['name']:x for x in mapping['joints']}; node_index={n.get('name'):i for i,n in enumerate(doc['nodes'])}; original=json.loads(json.dumps(doc)); output=bytearray(binary)
     animations=[]
+    solvers = [FootSolver(doc,binary,mapping,side) for side in (1,-1)]
     def add_view(raw):
         while len(output)%4: output.append(0)
         offset=len(output); output.extend(raw); i=len(doc['bufferViews']); doc['bufferViews'].append({'buffer':0,'byteOffset':offset,'byteLength':len(raw)}); return i
@@ -77,6 +78,20 @@ def main():
     for name,(duration,loop,tracks) in PROFILES.items():
         frames=round(duration*30); times=[i/30 for i in range(frames+1)]; times[-1]=duration
         tv=add_view(struct.pack('<'+'f'*len(times),*times)); ti=add_accessor(tv,len(times),'SCALAR',min=[0.0],max=[duration]); channels=[];samplers=[]
+        gait_values = {}
+        if name in ('walk', 'run'):
+            # Fit sole movement with rotations alone; no root lift or runtime IK.
+            stride, lift = (0.10, 0.012) if name == 'walk' else (0.12, 0.016)
+            for side, solver in enumerate(solvers):
+                samples = []
+                for i in range(frames):
+                    target = gait_target(i / frames + side * 0.5, stride, lift)
+                    samples.append(solver.solve(*target, np.zeros(4)))
+                samples.append(samples[0])
+                for k, index in enumerate(solver.chain):
+                    gait_values[doc['nodes'][index]['name']] = [a[k] for a in samples]
+            tracks = [(joint, values) for joint, values in tracks if joint not in gait_values]
+            tracks += [(joint, values) for joint, values in gait_values.items()]
         for joint,values in tracks:
             if joint not in node_index or joint=='Bone_000': raise ValueError('Unexpected target: '+joint)
             node=doc['nodes'][node_index[joint]]
@@ -85,48 +100,12 @@ def main():
             axes=joint_info[joint]['local_xyz_axes_world_unit']; local_axis=[axes[i][0] for i in range(3)]; axisnorm=math.sqrt(sum(x*x for x in local_axis));local_axis=[x/axisnorm for x in local_axis]
             qvalues=[]
             for i in range(frames+1):
-                theta=math.radians(smooth(values,i/frames)); s=math.sin(theta/2)
+                theta=math.radians(values[i] if joint in gait_values else smooth(values,i/frames)); s=math.sin(theta/2)
                 q=base.mul(rest,(*[x*s for x in local_axis],math.cos(theta/2)));qvalues.append(q)
             if loop:qvalues[-1]=qvalues[0]
             rv=add_view(b''.join(struct.pack('<4f',*q) for q in qvalues));ri=add_accessor(rv,len(qvalues),'VEC4')
             samplers.append({'input':ti,'output':ri,'interpolation':'LINEAR'});channels.append({'sampler':len(samplers)-1,'target':{'node':node_index[joint],'path':'rotation'}})
         animations.append({'name':name,'samplers':samplers,'channels':channels})
-    # Grounded clips get a measured vertical-only skeleton-root correction.
-    # The CharacterBody3D world transform remains gameplay-controlled. This
-    # prevents sampled foot penetration, but does NOT guarantee planted feet.
-    nodes=doc['nodes']; parents={c:i for i,n in enumerate(nodes) for c in n.get('children',[])}
-    skin=doc['skins'][0]; attrs=doc['meshes'][0]['primitives'][0]['attributes']
-    positions=np.asarray(base.accessor(doc,binary,attrs['POSITION']),dtype=np.float64)
-    ground=positions[:,1] < 0.25
-    p4=np.column_stack((positions[ground],np.ones(int(ground.sum()))))
-    jids=np.asarray(base.accessor(doc,binary,attrs['JOINTS_0']))[ground]
-    weights=np.asarray(base.accessor(doc,binary,attrs['WEIGHTS_0']))[ground]
-    binds=[np.array(x).reshape((4,4),order='F') for x in base.accessor(doc,binary,skin['inverseBindMatrices'])]
-    jw=[np.sum(np.where(jids==i,weights,0),axis=1) for i in range(len(skin['joints']))]
-    ground_y=float(positions[:,1].min())
-    root_index=node_index['Bone_000']; root_rest=nodes[root_index].get('translation',[0,0,0])
-    for animation in animations:
-        if animation['name'] not in ('walk','run','jump_start','landing','basic_attack'): continue
-        tracks={c['target']['node']:base.accessor(doc,bytes(output),animation['samplers'][c['sampler']]['output']) for c in animation['channels']}
-        frame_count=len(next(iter(tracks.values()))); corrections=[]
-        for frame in range(frame_count):
-            cache={}
-            def world(i):
-                if i not in cache:
-                    node=dict(nodes[i])
-                    if i in tracks: node['rotation']=tracks[i][frame]
-                    local=rig_probe.transform(node)
-                    cache[i]=world(parents[i])@local if i in parents else local
-                return cache[i]
-            skinned=np.zeros((len(p4),4))
-            for i,j in enumerate(skin['joints']):
-                skinned+=jw[i][:,None]*((world(j)@binds[i]@p4.T).T)
-            corrections.append(max(0.0,ground_y-float(skinned[:,1].min()))+0.0001)
-        if animation['name'] in ('walk','run'): corrections[-1]=corrections[0]
-        tv=add_view(b''.join(struct.pack('<3f',root_rest[0],root_rest[1]+v,root_rest[2]) for v in corrections))
-        accessor=add_accessor(tv,frame_count,'VEC3'); time_accessor=animation['samplers'][0]['input']
-        animation['samplers'].append({'input':time_accessor,'output':accessor,'interpolation':'LINEAR'})
-        animation['channels'].append({'sampler':len(animation['samplers'])-1,'target':{'node':root_index,'path':'translation'}})
     doc['animations']=animations;doc['buffers'][0]['byteLength']=len(output)
     assert output[:len(binary)]==binary
     for k in ('nodes','skins','meshes','materials','images','textures'): assert doc.get(k)==original.get(k)

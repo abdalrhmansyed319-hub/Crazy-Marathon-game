@@ -5,8 +5,8 @@ signal interaction_requested
 
 # Preliminary calibration from measured foot-centroid excursion / half-cycle.
 # These values do not guarantee foot locking; visual review is still required.
-@export var walk_speed := 0.36
-@export var run_speed := 0.90
+@export var walk_speed := 0.144
+@export var run_speed := 0.259
 @export var acceleration := 10.0
 @export var air_control := 0.35
 @export var jump_strength := 4.2

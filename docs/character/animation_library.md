@@ -7,14 +7,14 @@
 | Clip | Seconds | Loop | Targeted effect / status |
 |---|---:|---|---|
 | `idle_prototype` | 2.4 | yes | User-approved source Idle; original clip asset unchanged. Runtime adds in-memory reset tracks for cross-clip cleanup; that integration needs visual review. |
-| `walk` | 1.2 | yes | Experimental alternating lower-branch/upper-branch rotation; sampled foot-penetration correction. Not approved. |
-| `run` | 0.8 | yes | Experimental stronger/faster version; sampled foot-penetration correction. Not approved. |
+| `walk` | 1.2 | yes | Experimental alternating lower-branch/upper-branch rotation; rotation-only sampled sole fitting. Not approved. |
+| `run` | 0.8 | yes | Experimental stronger/faster version; rotation-only sampled sole fitting. Not approved. |
 | `jump_start` | 0.5 | no | Experimental single anticipation/takeoff clip; launch is controller timed at 0.16 s. Not two independent clips. |
 | `jump_loop` | 0.8 | yes | Experimental airborne placeholder for both rising and falling; not approved. Godot's importer calls it `jump`, mapped back to `jump_loop` in the driver. |
 | `landing` | 0.6 | no | Experimental landing placeholder. Not approved. |
 | `basic_attack` | 0.7 | no | Experimental upper-limb action; CPU stills show a weak silhouette. Not approved and no damage/combat system exists. |
 
-Data in `godot/assets/toast_core_motion_experimental.glb` is derived from the original. Source nodes, mesh, material, texture, joints, weights and original binary are unchanged; new channels contain rotations and, for grounded clips, **vertical-only** `Bone_000` translation for sampled foot penetration reduction. `CharacterBody3D` movement remains controller-owned. Walking root correction ranges 0.009–0.052 glTF units and running 0.025–0.0762; it can make the body appear to float. The correction guarantees neither planted contact nor absence of sliding between keys. Root horizontal translation and yaw channels are absent. Pose quality, transitions, and the visual effect of root correction are unverified in Godot.
+Data in `godot/assets/toast_core_motion_experimental.glb` is derived from the original. Source nodes, mesh, materials, textures, joints and weights are unchanged. The six clips contain only rotation tracks; no root translation correction is used. Sampled soles still penetrate and contact, sliding, and quality remain unverified visually. See [Milestone 01.2](milestone_01_2_report.md) for current measurements and limitations.
 
 ## Requested catalog
 

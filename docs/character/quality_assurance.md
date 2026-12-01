@@ -1,5 +1,7 @@
 # Character QA — executed results and open failures
 
+> Historical report for the previous prototype; root correction and speed figures below were superseded. See [Milestone 01.2](milestone_01_2_report.md) for the current asset and tests.
+
 ## Executed here
 
 - Python `test_toast_pipeline.py`: **3 passed** (original asset hash, data preservation, Idle binding/loop data and weight sanity).

@@ -1,5 +1,7 @@
 # SUPER TOAST — final character report (partial delivery)
 
+> Historical report for the previous prototype; root correction and speed figures below were superseded. See [Milestone 01.2](milestone_01_2_report.md) for the current asset and tests.
+
 **Master Milestone 01 is not complete.** The approved Idle is preserved; the experimental motion and controller provide a test foundation but do not satisfy the commercial animation quality or full catalog requirements. The source GLB was not changed. The repository's prior rig-inspection checkpoint was retained before this work.
 
 ## Delivered

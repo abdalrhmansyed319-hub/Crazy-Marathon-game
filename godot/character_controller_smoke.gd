@@ -49,7 +49,7 @@ func _run() -> void:
 	actor.interaction_requested.connect(_on_interaction)
 	actor.inputs.set_mobile_move(Vector2(0, -1))
 	await create_timer(0.45).timeout
-	if actor.animation.current_clip != "walk" or Vector2(actor.velocity.x, actor.velocity.z).length() < 0.25:
+	if actor.animation.current_clip != "walk" or Vector2(actor.velocity.x, actor.velocity.z).length() < 0.10:
 		_fail("Walk input did not produce movement and walk clip")
 		return
 	var walk_speed: float = Vector2(actor.velocity.x, actor.velocity.z).length()
@@ -57,14 +57,14 @@ func _run() -> void:
 		actor.inputs.set_mobile_move(stick)
 		await create_timer(0.25).timeout
 		var expected: Vector3 = actor._camera_relative_direction(stick)
-		if Vector3(actor.velocity.x, 0, actor.velocity.z).dot(expected) < 0.2:
+		if Vector3(actor.velocity.x, 0, actor.velocity.z).dot(expected) < 0.08:
 			_fail("Camera-relative direction failed for " + str(stick))
 			return
 	actor.inputs.set_mobile_move(Vector2(0, -1))
 	actor.inputs.set_mobile_run(true)
 	await create_timer(0.45).timeout
 	var run_speed: float = Vector2(actor.velocity.x, actor.velocity.z).length()
-	if actor.animation.current_clip != "run" or run_speed <= walk_speed + 0.4:
+	if actor.animation.current_clip != "run" or run_speed <= walk_speed + 0.08:
 		_fail("Run input failed: walk=%f run=%f clip=%s" % [walk_speed, run_speed, actor.animation.current_clip])
 		return
 	actor.inputs.set_mobile_move(Vector2.ZERO)
