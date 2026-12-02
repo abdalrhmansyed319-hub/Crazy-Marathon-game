@@ -7,6 +7,7 @@ not simulated. Intended for coarse deformation/forward-direction review only.
 """
 import argparse
 import math
+import json
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
@@ -15,7 +16,7 @@ import rig_probe
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--asset',type=Path,required=True);ap.add_argument('--texture',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);ap.add_argument('--animation',default='');ap.add_argument('--phase',type=float,default=0);ap.add_argument('--view',choices=['front','back','side'],default='front');ap.add_argument('--joint',default='');ap.add_argument('--axis',choices=['X','Y','Z'],default='X');ap.add_argument('--angle',type=float,default=0);args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--asset',type=Path,required=True);ap.add_argument('--texture',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);ap.add_argument('--animation',default='');ap.add_argument('--phase',type=float,default=0);ap.add_argument('--view',choices=['front','back','side'],default='front');ap.add_argument('--joint',default='');ap.add_argument('--axis',choices=['X','Y','Z'],default='X');ap.add_argument('--angle',type=float,default=0);ap.add_argument('--pose-file',type=Path,help='Diagnostic JSON: joint, world_axis, angle; no animation is created');args=ap.parse_args()
     data=args.asset.read_bytes();doc,binary=gltf.read_glb(data); nodes=doc['nodes'];parents={c:i for i,n in enumerate(nodes) for c in n.get('children',[])}
     attrs=doc['meshes'][0]['primitives'][0]['attributes'];pos=np.asarray(gltf.accessor(doc,binary,attrs['POSITION']));uv=np.asarray(gltf.accessor(doc,binary,attrs['TEXCOORD_0']))
     ids=np.asarray(gltf.accessor(doc,binary,attrs['JOINTS_0']));weights=np.asarray(gltf.accessor(doc,binary,attrs['WEIGHTS_0']));tri=np.asarray(gltf.accessor(doc,binary,doc['meshes'][0]['primitives'][0]['indices'])).reshape(-1,3)
@@ -31,6 +32,18 @@ def main():
         rest=nodes[ni].get('rotation',[0,0,0,1]); norm=math.sqrt(sum(x*x for x in rest)); rest=[x/norm for x in rest]
         h=math.radians(args.angle)/2; axis={'X':(1,0,0),'Y':(0,1,0),'Z':(0,0,1)}[args.axis]
         pose[(ni,'rotation')]=gltf.mul(rest,(*[x*math.sin(h) for x in axis],math.cos(h)))
+    if args.pose_file:
+        if args.joint or args.animation: raise ValueError('Pose file cannot be combined with animation or joint')
+        def rest_world(i):
+            local=rig_probe.transform(nodes[i]);return rest_world(parents[i])@local if i in parents else local
+        for sample in json.loads(args.pose_file.read_text()):
+            ni=next(i for i,n in enumerate(nodes) if n.get('name')==sample['joint'])
+            rest=nodes[ni].get('rotation',[0,0,0,1]);rest=np.asarray(rest,dtype=float);rest/=np.linalg.norm(rest)
+            axis=np.asarray({'X':(1,0,0),'Y':(0,1,0),'Z':(0,0,1)}[sample['world_axis']],dtype=float)
+            # Defined in rest-world coordinates for fair single-joint comparisons.
+            axis=np.linalg.inv(rest_world(ni)[:3,:3])@axis;axis/=np.linalg.norm(axis)
+            h=math.radians(sample['angle'])/2
+            pose[(ni,'rotation')]=gltf.mul(rest,(*list(axis*math.sin(h)),math.cos(h)))
     cache={}
     def world(i):
         if i not in cache:
