@@ -1,8 +1,9 @@
-import sys,numpy as np
+import sys,argparse,numpy as np
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/gltf'));import toast_pipeline as g,rig_probe
-D,B=g.read_glb(open(ROOT/'godot/assets/toast_original.glb','rb').read());R,C=g.read_glb(open(ROOT/'godot/assets/toast_skin_repair_diagnostic_unapproved.glb','rb').read());I,IB=g.read_glb(open(ROOT/'godot/assets/toast_idle_prototype.glb','rb').read());nodes=D['nodes'];skin=D['skins'][0];a=D['meshes'][0]['primitives'][0]['attributes'];p=np.array(g.accessor(D,B,a['POSITION']));p4=np.c_[p,np.ones(len(p))];ids=np.array(g.accessor(D,B,a['JOINTS_0']));ids2=np.array(g.accessor(R,C,a['JOINTS_0']));w=np.array(g.accessor(D,B,a['WEIGHTS_0']));w2=np.array(g.accessor(R,C,a['WEIGHTS_0']));bind=[np.array(x).reshape(4,4,order='F') for x in g.accessor(D,B,skin['inverseBindMatrices'])];par={c:i for i,n in enumerate(nodes) for c in n.get('children',[])};clip=I['animations'][0];ch=clip['channels'][0];vals=g.accessor(I,IB,clip['samplers'][ch['sampler']]['output']);bone=ch['target']['node'];print('Idle',clip['name'],'bone',nodes[bone]['name'],'frames',len(vals));maxdelta=0
+parser=argparse.ArgumentParser();parser.add_argument('--candidate',type=Path,default=ROOT/'godot/assets/toast_skin_repair_diagnostic_unapproved.glb');args=parser.parse_args()
+D,B=g.read_glb(open(ROOT/'godot/assets/toast_original.glb','rb').read());R,C=g.read_glb(args.candidate.read_bytes());I,IB=g.read_glb(open(ROOT/'godot/assets/toast_idle_prototype.glb','rb').read());nodes=D['nodes'];skin=D['skins'][0];a=D['meshes'][0]['primitives'][0]['attributes'];p=np.array(g.accessor(D,B,a['POSITION']));p4=np.c_[p,np.ones(len(p))];ids=np.array(g.accessor(D,B,a['JOINTS_0']));ids2=np.array(g.accessor(R,C,a['JOINTS_0']));w=np.array(g.accessor(D,B,a['WEIGHTS_0']));w2=np.array(g.accessor(R,C,a['WEIGHTS_0']));bind=[np.array(x).reshape(4,4,order='F') for x in g.accessor(D,B,skin['inverseBindMatrices'])];par={c:i for i,n in enumerate(nodes) for c in n.get('children',[])};clip=I['animations'][0];ch=clip['channels'][0];vals=g.accessor(I,IB,clip['samplers'][ch['sampler']]['output']);bone=ch['target']['node'];print('Idle',clip['name'],'bone',nodes[bone]['name'],'frames',len(vals));maxdelta=0
 for frame in range(len(vals)):
  cache={}
  def world(i):

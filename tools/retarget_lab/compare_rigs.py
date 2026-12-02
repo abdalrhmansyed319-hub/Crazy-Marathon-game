@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Numerical mesh-space isolated-rotation comparisons, no animations produced."""
-import json,sys
+import json,sys,argparse
 from pathlib import Path
 import numpy as np
 R=Path(__file__).resolve().parents[2];sys.path.insert(0,str(R/'tools/gltf'));import toast_pipeline as g,rig_probe
-paths=[R/'godot/assets/toast_skin_repair_diagnostic_unapproved.glb',R/'godot/assets/toast_replacement_rig_diagnostic_unapproved.glb']
+parser=argparse.ArgumentParser();parser.add_argument('output',nargs='?',type=Path);parser.add_argument('--candidate',type=Path,default=R/'godot/assets/toast_replacement_rig_diagnostic_unapproved.glb');args=parser.parse_args()
+paths=[R/'godot/assets/toast_skin_repair_diagnostic_unapproved.glb',args.candidate]
 cases={'shoulder_neg':('Bone_023','Trial_ArmPos','X'),'shoulder_pos':('Bone_028','Trial_ArmNeg','X'),'elbow_neg':('Bone_021','Trial_ElbowPos','X'),'elbow_pos':('Bone_026','Trial_ElbowNeg','X'),'hip_pos':('Bone_010','Trial_HipPos','X'),'hip_neg':('Bone_015','Trial_HipNeg','X'),'knee_pos':('Bone_009','Trial_KneePos','X'),'knee_neg':('Bone_014','Trial_KneeNeg','X'),'torso':('Bone_005','Trial_Torso','Y')}
 out={}
 for path in paths:
@@ -27,7 +28,7 @@ for path in paths:
   posed=deform(a if len(skin['joints'])==29 else c,axis);d=np.linalg.norm(posed-neutral,axis=1);rows[label]={'vertex_mean_displacement':float(d.mean()),'face_heuristic_mean_displacement':float(d[face].mean()),'face_heuristic_p95_displacement':float(np.percentile(d[face],95)),'near_ground_min_y':float(posed[feet,1].min()),'vertices_over_001':int((d>.001).sum())}
  out[path.name]=rows
 print(json.dumps(out,indent=2));
-if len(sys.argv)>1:
- dest=Path(sys.argv[1]);
+if args.output:
+ dest=args.output;
  if dest.exists():raise SystemExit('Refusing to overwrite')
  dest.write_text(json.dumps(out,indent=2)+'\n')

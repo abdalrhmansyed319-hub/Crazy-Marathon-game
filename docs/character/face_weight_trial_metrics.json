@@ -1,0 +1,136 @@
+{
+  "toast_skin_repair_diagnostic_unapproved.glb": {
+    "neutral_max_error": 4.82297860635068e-07,
+    "joints": 29,
+    "shoulder_neg": {
+      "vertex_mean_displacement": 0.017965575834301927,
+      "face_heuristic_mean_displacement": 0.017690455210109816,
+      "face_heuristic_p95_displacement": 0.050011611625778385,
+      "near_ground_min_y": -8.499411092707237e-08,
+      "vertices_over_001": 19574
+    },
+    "shoulder_pos": {
+      "vertex_mean_displacement": 0.013279728803568579,
+      "face_heuristic_mean_displacement": 0.013985683463613261,
+      "face_heuristic_p95_displacement": 0.04219378122384693,
+      "near_ground_min_y": -8.499411092707237e-08,
+      "vertices_over_001": 15233
+    },
+    "elbow_neg": {
+      "vertex_mean_displacement": 0.0025945091536256583,
+      "face_heuristic_mean_displacement": 0.0,
+      "face_heuristic_p95_displacement": 0.0,
+      "near_ground_min_y": -8.499411092707237e-08,
+      "vertices_over_001": 3023
+    },
+    "elbow_pos": {
+      "vertex_mean_displacement": 0.002648192592789364,
+      "face_heuristic_mean_displacement": 2.1537137334882937e-06,
+      "face_heuristic_p95_displacement": 0.0,
+      "near_ground_min_y": -8.499411092707237e-08,
+      "vertices_over_001": 3546
+    },
+    "hip_pos": {
+      "vertex_mean_displacement": 0.015400097474814162,
+      "face_heuristic_mean_displacement": 6.180342756897388e-05,
+      "face_heuristic_p95_displacement": 0.0,
+      "near_ground_min_y": -0.04547767585057344,
+      "vertices_over_001": 9369
+    },
+    "hip_neg": {
+      "vertex_mean_displacement": 0.018190125680136,
+      "face_heuristic_mean_displacement": 0.0008820737560545832,
+      "face_heuristic_p95_displacement": 0.009178254447567577,
+      "near_ground_min_y": -0.0467083862650166,
+      "vertices_over_001": 14171
+    },
+    "knee_pos": {
+      "vertex_mean_displacement": 0.007397310216997892,
+      "face_heuristic_mean_displacement": 0.0,
+      "face_heuristic_p95_displacement": 0.0,
+      "near_ground_min_y": -0.04733600131799895,
+      "vertices_over_001": 6051
+    },
+    "knee_neg": {
+      "vertex_mean_displacement": 0.007218289887707723,
+      "face_heuristic_mean_displacement": 0.0,
+      "face_heuristic_p95_displacement": 0.0,
+      "near_ground_min_y": -0.04662171819513185,
+      "vertices_over_001": 6184
+    },
+    "torso": {
+      "vertex_mean_displacement": 0.06331058340819075,
+      "face_heuristic_mean_displacement": 0.07831616191283458,
+      "face_heuristic_p95_displacement": 0.10639364191234253,
+      "near_ground_min_y": -8.499411092707237e-08,
+      "vertices_over_001": 32994
+    }
+  },
+  "toast_face_weight_trial_unapproved.glb": {
+    "neutral_max_error": 4.82297860635068e-07,
+    "joints": 29,
+    "shoulder_neg": {
+      "vertex_mean_displacement": 0.014715193597503411,
+      "face_heuristic_mean_displacement": 0.001120133692258605,
+      "face_heuristic_p95_displacement": 0.005229166048036994,
+      "near_ground_min_y": -8.499411092707237e-08,
+      "vertices_over_001": 15217
+    },
+    "shoulder_pos": {
+      "vertex_mean_displacement": 0.010554466831771067,
+      "face_heuristic_mean_displacement": 0.0003557577831876315,
+      "face_heuristic_p95_displacement": 0.0010091666126659886,
+      "near_ground_min_y": -8.499411092707237e-08,
+      "vertices_over_001": 10582
+    },
+    "elbow_neg": {
+      "vertex_mean_displacement": 0.0025945091536256583,
+      "face_heuristic_mean_displacement": 0.0,
+      "face_heuristic_p95_displacement": 0.0,
+      "near_ground_min_y": -8.499411092707237e-08,
+      "vertices_over_001": 3023
+    },
+    "elbow_pos": {
+      "vertex_mean_displacement": 0.002648192592786385,
+      "face_heuristic_mean_displacement": 2.1537137182541436e-06,
+      "face_heuristic_p95_displacement": 0.0,
+      "near_ground_min_y": -8.499411092707237e-08,
+      "vertices_over_001": 3546
+    },
+    "hip_pos": {
+      "vertex_mean_displacement": 0.015400097474602574,
+      "face_heuristic_mean_displacement": 6.180342648718613e-05,
+      "face_heuristic_p95_displacement": 0.0,
+      "near_ground_min_y": -0.04547767585057344,
+      "vertices_over_001": 9369
+    },
+    "hip_neg": {
+      "vertex_mean_displacement": 0.018190125678187702,
+      "face_heuristic_mean_displacement": 0.0008820737460935457,
+      "face_heuristic_p95_displacement": 0.009178254447567612,
+      "near_ground_min_y": -0.0467083862650166,
+      "vertices_over_001": 14171
+    },
+    "knee_pos": {
+      "vertex_mean_displacement": 0.007397310216997892,
+      "face_heuristic_mean_displacement": 0.0,
+      "face_heuristic_p95_displacement": 0.0,
+      "near_ground_min_y": -0.04733600131799895,
+      "vertices_over_001": 6051
+    },
+    "knee_neg": {
+      "vertex_mean_displacement": 0.007218289887707723,
+      "face_heuristic_mean_displacement": 0.0,
+      "face_heuristic_p95_displacement": 0.0,
+      "near_ground_min_y": -0.04662171819513185,
+      "vertices_over_001": 6184
+    },
+    "torso": {
+      "vertex_mean_displacement": 0.0633105827877051,
+      "face_heuristic_mean_displacement": 0.07831615879219135,
+      "face_heuristic_p95_displacement": 0.10639363863338157,
+      "near_ground_min_y": -8.499411092707237e-08,
+      "vertices_over_001": 32994
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "source_sha256": "e6d4f532641cac52c915fb818a0c5f036e9d2f2856938fcfaf1df4e638980df9",
+  "source_joints": [
+    "Bone_023",
+    "Bone_028"
+  ],
+  "target_joint": "Bone_002",
+  "box_min": [
+    -0.4,
+    0.75,
+    0.205
+  ],
+  "box_max": [
+    0.4,
+    1.7,
+    0.34
+  ],
+  "feather": [
+    0.08,
+    0.08,
+    0.02
+  ],
+  "strength": 1.0,
+  "protected_joints": [
+    "Bone_017"
+  ]
+}
