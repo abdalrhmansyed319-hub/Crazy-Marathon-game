@@ -30,7 +30,7 @@ shadow_enabled = true
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 590.0
-offset_bottom = 330.0
+offset_bottom = 365.0
 
 [node name="Margin" type="MarginContainer" parent="HUD/Panel"]
 theme_override_constants/margin_left = 12
@@ -99,6 +99,18 @@ text = "Skill_03"
 [node name="Slow_Orc_Walk" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
 size_flags_horizontal = 3
 text = "Slow_Orc_Walk"
+
+[node name="Jump_Start" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Jump_Start (candidate)"
+
+[node name="Jump_Loop" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Jump_Loop (candidate)"
+
+[node name="Jump_Land" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Jump_Land (candidate)"
 
 [node name="Resume" type="Button" parent="HUD/Panel/Margin/Rows"]
 text = "Idle / reset preview & resume gameplay"

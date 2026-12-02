@@ -1,0 +1,23 @@
+{
+  "Jump_Start": {
+    "frames": 23,
+    "min_y": -0.004633510668699629,
+    "max_of_frame_min_y": 0.0504708318703873,
+    "foot_region_min_y": -0.004633510668699629,
+    "samples_below_minus_001": 0
+  },
+  "Jump_Loop": {
+    "frames": 49,
+    "min_y": 0.0504708318703873,
+    "max_of_frame_min_y": 0.06311521401318174,
+    "foot_region_min_y": 0.0504708318703873,
+    "samples_below_minus_001": 0
+  },
+  "Jump_Land": {
+    "frames": 30,
+    "min_y": -0.0002608256243179997,
+    "max_of_frame_min_y": 0.022423365413837333,
+    "foot_region_min_y": -0.0002608256243179997,
+    "samples_below_minus_001": 0
+  }
+}
