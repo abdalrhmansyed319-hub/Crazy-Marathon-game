@@ -2,8 +2,8 @@
 config_version=5
 
 [application]
-config/name="Super Toast Rig Prototype"
-run/main_scene="res://CharacterTest.tscn"
+config/name="SUPER TOAST Character Test"
+run/main_scene="res://NewToastArena.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

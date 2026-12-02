@@ -1,0 +1,23 @@
+{
+  "Idle": {
+    "frames": 121,
+    "min_y": -0.04174595957847031,
+    "max_of_frame_min_y": -0.003767209660838667,
+    "foot_region_min_y": -0.04174595957847031,
+    "samples_below_minus_001": 27
+  },
+  "Walking": {
+    "frames": 32,
+    "min_y": -0.08210780908638673,
+    "max_of_frame_min_y": -0.006116327506125495,
+    "foot_region_min_y": -0.08210780908638673,
+    "samples_below_minus_001": 31
+  },
+  "Running": {
+    "frames": 20,
+    "min_y": -0.08125151800215713,
+    "max_of_frame_min_y": 0.04223189743374646,
+    "foot_region_min_y": -0.08125151800215713,
+    "samples_below_minus_001": 13
+  }
+}

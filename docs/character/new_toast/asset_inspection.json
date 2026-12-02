@@ -1,0 +1,538 @@
+{
+  "file": "Meshy_AI_Toastie_Drizzle_20261202_animate (1).glb",
+  "sha256": "c8c9552bd6ed083d484f599bc3594ca19d7f6741258dc42db4bceebd5b2a04ad",
+  "bytes": 11206036,
+  "vertices": 53801,
+  "triangles": 89388,
+  "skin": {
+    "joint_count": 32,
+    "max_joint_index": 30,
+    "weight_sum_min": 0.9999998598359525,
+    "weight_sum_max": 1.0000001192092896,
+    "bad_weight_sums": 0,
+    "negative_weights": 0,
+    "nonfinite_weights": 0,
+    "joints": [
+      {
+        "name": "mixamorig:Hips",
+        "parent": "SmartRigArmature"
+      },
+      {
+        "name": "mixamorig:Spine",
+        "parent": "mixamorig:Hips"
+      },
+      {
+        "name": "mixamorig:Spine1",
+        "parent": "mixamorig:Spine"
+      },
+      {
+        "name": "mixamorig:Spine2",
+        "parent": "mixamorig:Spine1"
+      },
+      {
+        "name": "mixamorig:Neck",
+        "parent": "mixamorig:Spine2"
+      },
+      {
+        "name": "mixamorig:Head",
+        "parent": "mixamorig:Neck"
+      },
+      {
+        "name": "mixamorig:HeadTop_End",
+        "parent": "mixamorig:Head"
+      },
+      {
+        "name": "headfront",
+        "parent": "mixamorig:Head"
+      },
+      {
+        "name": "mixamorig:LeftShoulder",
+        "parent": "mixamorig:Spine2"
+      },
+      {
+        "name": "mixamorig:LeftArm",
+        "parent": "mixamorig:LeftShoulder"
+      },
+      {
+        "name": "mixamorig:LeftForeArm",
+        "parent": "mixamorig:LeftArm"
+      },
+      {
+        "name": "mixamorig:LeftHand",
+        "parent": "mixamorig:LeftForeArm"
+      },
+      {
+        "name": "Bone_028",
+        "parent": "mixamorig:LeftHand"
+      },
+      {
+        "name": "Bone_019",
+        "parent": "mixamorig:LeftForeArm"
+      },
+      {
+        "name": "Bone_018",
+        "parent": "Bone_019"
+      },
+      {
+        "name": "mixamorig:RightShoulder",
+        "parent": "mixamorig:Spine2"
+      },
+      {
+        "name": "mixamorig:RightArm",
+        "parent": "mixamorig:RightShoulder"
+      },
+      {
+        "name": "mixamorig:RightForeArm",
+        "parent": "mixamorig:RightArm"
+      },
+      {
+        "name": "mixamorig:RightHand",
+        "parent": "mixamorig:RightForeArm"
+      },
+      {
+        "name": "Bone_029",
+        "parent": "mixamorig:RightHand"
+      },
+      {
+        "name": "Bone_024",
+        "parent": "mixamorig:RightForeArm"
+      },
+      {
+        "name": "Bone_023",
+        "parent": "Bone_024"
+      },
+      {
+        "name": "mixamorig:LeftUpLeg",
+        "parent": "mixamorig:Hips"
+      },
+      {
+        "name": "mixamorig:LeftLeg",
+        "parent": "mixamorig:LeftUpLeg"
+      },
+      {
+        "name": "mixamorig:LeftFoot",
+        "parent": "mixamorig:LeftLeg"
+      },
+      {
+        "name": "mixamorig:LeftToeBase",
+        "parent": "mixamorig:LeftFoot"
+      },
+      {
+        "name": "mixamorig:LeftToe_End",
+        "parent": "mixamorig:LeftToeBase"
+      },
+      {
+        "name": "mixamorig:RightUpLeg",
+        "parent": "mixamorig:Hips"
+      },
+      {
+        "name": "mixamorig:RightLeg",
+        "parent": "mixamorig:RightUpLeg"
+      },
+      {
+        "name": "mixamorig:RightFoot",
+        "parent": "mixamorig:RightLeg"
+      },
+      {
+        "name": "mixamorig:RightToeBase",
+        "parent": "mixamorig:RightFoot"
+      },
+      {
+        "name": "mixamorig:RightToe_End",
+        "parent": "mixamorig:RightToeBase"
+      }
+    ]
+  },
+  "materials": 1,
+  "embedded_images": [
+    {
+      "name": "Image_2",
+      "mime": "image/png",
+      "bytes": 2950945
+    },
+    {
+      "name": "Image_0",
+      "mime": "image/jpeg",
+      "bytes": 2419832
+    },
+    {
+      "name": "Image_1",
+      "mime": "image/png",
+      "bytes": 1274016
+    }
+  ],
+  "clips": [
+    {
+      "name": "Running",
+      "duration_seconds": 0.633333,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          7.450580596923828e-09,
+          5.960464477539063e-08,
+          1.4901161193847656e-08
+        ],
+        "range_xyz": [
+          0.013467920012772083,
+          0.0506322979927063,
+          0.05239248648285866
+        ]
+      }
+    },
+    {
+      "name": "Walking",
+      "duration_seconds": 1.033333,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          1.1408701539039612e-08,
+          -5.960464477539063e-08,
+          7.450580596923828e-09
+        ],
+        "range_xyz": [
+          0.04137109313160181,
+          0.050259947776794434,
+          0.035553961992263794
+        ]
+      }
+    },
+    {
+      "name": "Alert",
+      "duration_seconds": 4.0,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "range_xyz": [
+          0.04661521525122225,
+          0.032534241676330566,
+          0.009319812059402466
+        ]
+      }
+    },
+    {
+      "name": "Arise",
+      "duration_seconds": 1.833333,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          0.024111428065225482,
+          0.4354763478040695,
+          0.031356312334537506
+        ],
+        "range_xyz": [
+          0.11675379425287247,
+          0.4574786573648453,
+          0.2628382295370102
+        ]
+      }
+    },
+    {
+      "name": "Boxing_Practice",
+      "duration_seconds": 6.833333,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          -0.32195504009723663,
+          -1.1920928955078125e-07,
+          0.10119974613189697
+        ],
+        "range_xyz": [
+          0.9188208486884832,
+          0.20827651023864746,
+          0.5138883367180824
+        ]
+      }
+    },
+    {
+      "name": "Dead",
+      "duration_seconds": 2.966667,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          0.10235597379505634,
+          -0.35258352756500244,
+          0.4485600143671036
+        ],
+        "range_xyz": [
+          0.1211825255304575,
+          0.471498966217041,
+          0.6435272097587585
+        ]
+      }
+    },
+    {
+      "name": "Idle",
+      "duration_seconds": 4.0,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          -7.636845111846924e-08,
+          -5.960464477539063e-08,
+          -8.195638656616211e-08
+        ],
+        "range_xyz": [
+          0.014459571335464716,
+          0.022044360637664795,
+          0.017244145274162292
+        ]
+      }
+    },
+    {
+      "name": "RunFast",
+      "duration_seconds": 0.466667,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          -0.0002879137173295021,
+          0.00015479326248168945,
+          0.0006359890103340149
+        ],
+        "range_xyz": [
+          0.006960061669815332,
+          0.01322108507156372,
+          0.016023747622966766
+        ]
+      }
+    },
+    {
+      "name": "Run_03",
+      "duration_seconds": 0.8,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          0.0003196804318577051,
+          0.0020126700401306152,
+          0.0003910064697265625
+        ],
+        "range_xyz": [
+          0.010079745901748538,
+          0.05152469873428345,
+          0.0063721537590026855
+        ]
+      }
+    },
+    {
+      "name": "Skill_01",
+      "duration_seconds": 1.066667,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          0.03032063040882349,
+          -0.03381991386413574,
+          0.12810861691832542
+        ],
+        "range_xyz": [
+          0.1020679771900177,
+          0.1861242651939392,
+          0.16010663099586964
+        ]
+      }
+    },
+    {
+      "name": "Skill_03",
+      "duration_seconds": 1.633333,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          -0.17050037789158523,
+          0.05152153968811035,
+          -0.011334039270877838
+        ],
+        "range_xyz": [
+          0.498341828584671,
+          0.22018009424209595,
+          0.1601717621088028
+        ]
+      }
+    },
+    {
+      "name": "Slow_Orc_Walk",
+      "duration_seconds": 5.5,
+      "channels": 72,
+      "targeted_joints": 24,
+      "targets_outside_skin": [],
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_028",
+        "Bone_019",
+        "Bone_018",
+        "Bone_029",
+        "Bone_024",
+        "Bone_023"
+      ],
+      "duplicate_channels": 0,
+      "fps_from_median_key_interval": 30.0,
+      "hips_translation": {
+        "start_to_end_xyz": [
+          3.8248545024544e-05,
+          -8.940696716308594e-07,
+          -1.1175870895385742e-07
+        ],
+        "range_xyz": [
+          0.2975250072777271,
+          0.14749109745025635,
+          0.004506349563598633
+        ]
+      }
+    }
+  ]
+}
