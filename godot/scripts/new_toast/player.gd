@@ -39,7 +39,7 @@ func _ready() -> void:
 		var key := String(name).get_file()
 		clips[key] = name
 		clip_names.append(key)
-	for required in ["Idle", "Walking", "Running"]:
+	for required in ["Idle", "Walking", "RunFast"]:
 		if not clips.has(required):
 			message = "ERROR: missing imported clip " + required
 			push_error(message)
@@ -59,7 +59,7 @@ func _ready() -> void:
 	var machine := AnimationNodeStateMachine.new()
 	for key in ["Idle", "Walking", "Running"]:
 		var node := AnimationNodeAnimation.new()
-		node.animation = clips[key]
+		node.animation = clips["RunFast" if key == "Running" else key]
 		machine.add_node(key, node)
 	var names := ["Idle", "Walking", "Running"]
 	for from in names:
@@ -144,12 +144,14 @@ func preview_clip(key: String) -> void:
 	if not ready_for_play or not clips.has(key): return
 	preview_mode = true
 	tree.active = false
-	animation_player.play(clips[key], 0.15)
+	animation_player.stop()
+	animation_player.play(clips[key])
 	message = "Preview: " + key + " (not a gameplay role)"
 
 func resume_play() -> void:
 	if not ready_for_play: return
 	animation_player.stop()
+	inputs.clear()
 	preview_mode = false
 	tree.active = true
 	playback.start("Idle", true)

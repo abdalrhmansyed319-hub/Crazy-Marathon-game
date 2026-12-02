@@ -30,7 +30,7 @@ shadow_enabled = true
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 590.0
-offset_bottom = 215.0
+offset_bottom = 330.0
 
 [node name="Margin" type="MarginContainer" parent="HUD/Panel"]
 theme_override_constants/margin_left = 12
@@ -44,18 +44,64 @@ theme_override_constants/margin_bottom = 10
 text = "SUPER TOAST | CHARACTER TEST"
 
 [node name="Help" type="Label" parent="HUD/Panel/Margin/Rows"]
-text = "WASD move · mouse camera · Shift run · Space jump · LMB attack\nEsc pause · Tab release/capture mouse · R reset"
+text = "WASD move · mouse camera · Shift run · Space jump · LMB attack\nTab: release mouse for buttons · Esc: pause · R: reset position"
 
 [node name="Status" type="Label" parent="HUD/Panel/Margin/Rows"]
 text = "Loading..."
 
-[node name="ClipPicker" type="OptionButton" parent="HUD/Panel/Margin/Rows"]
+[node name="ClipButtons" type="GridContainer" parent="HUD/Panel/Margin/Rows"]
+columns = 3
 
-[node name="Preview" type="Button" parent="HUD/Panel/Margin/Rows"]
-text = "Preview selected source clip (Tab releases mouse)"
+[node name="Running" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Running"
+
+[node name="Walking" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Walking"
+
+[node name="Alert" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Alert"
+
+[node name="Arise" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Arise"
+
+[node name="Boxing_Practice" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Boxing_Practice"
+
+[node name="Dead" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Dead"
+
+[node name="Idle" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Idle"
+
+[node name="RunFast" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "RunFast"
+
+[node name="Run_03" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Run_03"
+
+[node name="Skill_01" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Skill_01"
+
+[node name="Skill_03" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Skill_03"
+
+[node name="Slow_Orc_Walk" type="Button" parent="HUD/Panel/Margin/Rows/ClipButtons"]
+size_flags_horizontal = 3
+text = "Slow_Orc_Walk"
 
 [node name="Resume" type="Button" parent="HUD/Panel/Margin/Rows"]
-text = "Resume gameplay"
+text = "Idle / reset preview & resume gameplay"
 
 [node name="PauseLabel" type="Label" parent="HUD"]
 visible = false

@@ -14,8 +14,12 @@ func _run() -> void:
 	if mesh == null or mesh.mesh == null or mesh.skin == null: _fail("Mesh/skin missing"); return
 	var mat := mesh.mesh.surface_get_material(0)
 	if mat == null or mat.albedo_texture == null or mat.normal_texture == null: _fail("Material/texture missing"); return
+	var grid = arena.get_node("HUD/Panel/Margin/Rows/ClipButtons")
+	if grid.get_child_count() != 12: _fail("Expected twelve separate buttons"); return
 	for clip in player.clip_names:
-		player.preview_clip(clip)
+		var button = grid.get_node_or_null(clip)
+		if button == null or not button.visible or button.disabled: _fail("Missing visible button: " + clip); return
+		button.pressed.emit()
 		await process_frame
 		if player.animation_player.current_animation != player.clips[clip]: _fail("Preview clip failed: " + clip); return
 		player.animation_player.seek(0.0, true)
@@ -27,7 +31,9 @@ func _run() -> void:
 		for i in range(sk.get_bone_count()):
 			if not sk.get_bone_pose(i).is_equal_approx(poses[i]): changed = true
 		if not changed: _fail("No bone pose changes while sampling " + clip); return
-	player.resume_play()
+	var reset_button = arena.get_node("HUD/Panel/Margin/Rows/Resume")
+	reset_button.pressed.emit()
+	if player.preview_mode or not player.tree.active or player.current_state != "Idle": _fail("Reset did not resume gameplay in Idle"); return
 	for i in range(45): await physics_frame
 	if not player.is_on_floor(): _fail("Did not land on test floor"); return
 	var start: Vector3 = player.global_position
@@ -37,6 +43,9 @@ func _run() -> void:
 	player.inputs.set_mobile_run(true)
 	for i in range(45): await physics_frame
 	if player.current_state != "Running": _fail("Running state failed: " + player.current_state); return
+	var run_node = player.tree.tree_root.get_node("Running")
+	if run_node.animation != player.clips["RunFast"]: _fail("Run state does not use RunFast"); return
+	if player.playback.get_current_node() != "Running": _fail("Run state machine did not transition"); return
 	player.inputs.set_mobile_move(Vector2.ZERO)
 	player.inputs.set_mobile_run(false)
 	for i in range(45): await physics_frame
@@ -50,7 +59,7 @@ func _run() -> void:
 	arena._set_paused(true)
 	if not paused: _fail("Pause failed"); return
 	arena._set_paused(false)
-	print("NEW_TOAST_SMOKE PASS: imported 12 clips/32 bones/materials; clip playback, input, walking, running, jump, landing, pause (headless only)")
+	print("NEW_TOAST_SMOKE PASS: imported 12 clips/32 bones/materials; 12 button signals, reset, clip poses, input, walking, RunFast state, jump, landing, pause (headless only)")
 	quit(0)
 func _find_skeleton(node: Node) -> Skeleton3D:
 	if node is Skeleton3D: return node

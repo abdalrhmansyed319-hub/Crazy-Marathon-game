@@ -2,7 +2,7 @@ extends Node3D
 ## Separate temporary controller test arena. Not a campaign level.
 @onready var player = $NewToastPlayer
 @onready var status: Label = $HUD/Panel/Margin/Rows/Status
-@onready var chooser: OptionButton = $HUD/Panel/Margin/Rows/ClipPicker
+@onready var clip_grid: GridContainer = $HUD/Panel/Margin/Rows/ClipButtons
 @onready var pause_label: Label = $HUD/PauseLabel
 var paused := false
 
@@ -10,11 +10,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_build_arena()
-	$HUD/Panel/Margin/Rows/Preview.pressed.connect(_preview)
+	for child in clip_grid.get_children():
+		var button := child as Button
+		if button != null:
+			button.pressed.connect(_preview.bind(button.name))
 	$HUD/Panel/Margin/Rows/Resume.pressed.connect(_resume_gameplay)
-	await get_tree().process_frame
-	for clip in player.clip_names:
-		chooser.add_item(clip)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _process(_delta: float) -> void:
@@ -35,11 +35,12 @@ func _set_paused(value: bool) -> void:
 	pause_label.visible = value
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
 
-func _preview() -> void:
-	if chooser.item_count == 0: return
-	player.preview_clip(chooser.get_item_text(chooser.selected))
+func _preview(clip: StringName) -> void:
+	if not paused:
+		player.preview_clip(String(clip))
 
 func _resume_gameplay() -> void:
+	if paused: return
 	player.resume_play()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
