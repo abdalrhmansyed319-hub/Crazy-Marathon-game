@@ -12,7 +12,11 @@ class FactoryTests(unittest.TestCase):
  def test_unrigged_synthetic_is_unknown(self):
   with tempfile.TemporaryDirectory() as td:
    p=Path(td)/'synthetic_character.glb';s=trimesh.Scene();s.add_geometry(trimesh.creation.box(extents=[1,.8,.3]));s.add_geometry(trimesh.creation.icosphere(radius=.2),transform=trimesh.transformations.translation_matrix([.5,0,0]));p.write_bytes(s.export(file_type='glb'));r=inspect(p)
-   self.assertEqual(r['classification']['rig_state'],'unrigged');self.assertEqual(r['classification']['archetype'],'unknown');self.assertEqual(r['mesh_count'],2);self.assertEqual(len(r['skins']),0)
+   self.assertEqual(r['classification']['rig_state'],'unskinned_no_animation');self.assertEqual(r['classification']['archetype'],'unknown');self.assertEqual(r['mesh_count'],2);self.assertEqual(len(r['skins']),0)
+ def test_real_unrigged_alien(self):
+  path=ROOT/'tests/fixtures/character_factory/kenney_space_alien.glb'
+  before=path.read_bytes();r=inspect(path)
+  self.assertEqual(r['classification']['rig_state'],'unskinned_no_animation');self.assertEqual(r['classification']['archetype'],'unknown');self.assertGreater(r['mesh_count'],0);self.assertEqual(path.read_bytes(),before)
  def test_input_untouched_and_weight_preservation(self):
   source=ROOT/'godot/assets/toast_skin_repair_diagnostic_unapproved.glb';cfg=ROOT/'configs/character_factory/toast_face_weight_trial.json';before=source.read_bytes()
   with tempfile.TemporaryDirectory() as td:

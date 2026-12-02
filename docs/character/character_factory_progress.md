@@ -4,7 +4,7 @@
 
 The original and approved Idle are unchanged. `tools/character_factory/intake.py` is read-only triage for GLB/glTF, recording meshes, materials, bounds, joints and parent relations, skin weight summaries, and animation channel/timing checks. It intentionally classifies anatomy as **unknown**; dimensions alone are not reliable anatomical evidence. It does not generate or repair a rig, retarget, assess visual quality, or approve an asset. Sparse/unbacked accessors and remote/outside-folder buffers are unsupported. Run with `python tools/character_factory/intake.py model.glb --output new-report.json`; dependencies are numpy, trimesh and pygltflib. No Blender.
 
-A separately generated synthetic unrigged two-piece model was inspected in the automated tests; it is correctly marked unrigged/unknown. This is an intake demonstration only, **not** an auto-rig demonstration. Rig generation, robust archetype inference, general-purpose seam-aware skinning, retargeting and automated graphical QA remain unimplemented. Inventory is not a full glTF conformance or safety validator.
+A separately generated synthetic unrigged two-piece model was inspected in the automated tests; it is correctly marked unskinned without animation / unknown anatomy. This is an intake demonstration only, **not** an auto-rig demonstration. Rig generation, robust archetype inference, general-purpose seam-aware skinning, retargeting and automated graphical QA remain unimplemented. Inventory is not a full glTF conformance or safety validator.
 
 ## Face-region repair experiment
 
