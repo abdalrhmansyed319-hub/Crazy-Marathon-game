@@ -1,5 +1,6 @@
 extends "res://worlds/butter_kingdom/level_01_butter_meadows/scripts/meadows.gd"
 ## Art-only replacement hooks. Base level remains a rollback scene and owns gameplay.
+const ART_CHANNEL = preload("res://worlds/butter_kingdom/art_production/scenes/CreamChannel.tscn")
 const ART_TERRAIN = preload("res://worlds/butter_kingdom/art_production/scenes/ArtTerrain.tscn")
 const ART_TREE = preload("res://worlds/butter_kingdom/art_production/scenes/Tree.tscn")
 const ART_CASCADE = preload("res://worlds/butter_kingdom/art_production/scenes/Cascade.tscn")
@@ -11,7 +12,33 @@ const ART_RIDGE = preload("res://worlds/butter_kingdom/art_production/scenes/Rid
 const ART_MUSHROOM = preload("res://worlds/butter_kingdom/art_production/scenes/Mushroom.tscn")
 const ART_BARREL = preload("res://worlds/butter_kingdom/art_production/scenes/Barrel.tscn")
 const ART_BRIDGE = preload("res://worlds/butter_kingdom/art_production/scenes/Bridge.tscn")
+var objective_label: Label
+var current_objective := ""
 const ART_DEBRIS = preload("res://worlds/butter_kingdom/art_production/scenes/Debris.tscn")
+
+func _ready() -> void:
+	super._ready()
+	objective_label = Label.new()
+	objective_label.name = "Objective"
+	status.get_parent().add_child(objective_label)
+	_update_objective()
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	_update_objective()
+
+func _update_objective() -> void:
+	if objective_label == null: return
+	var text := "1 / 3   Cross the bridges to the teal checkpoint"
+	if completed:
+		text = "Lookout reached!"
+	elif activated:
+		text = "3 / 3   Cross the open gate to the lookout"
+	elif checkpoint.z < -10.0:
+		text = "2 / 3   Use the teal switch beside the Old Churn"
+	if text != current_objective:
+		current_objective = text
+		objective_label.text = text
 
 func _build_world() -> void:
 	super._build_world()
@@ -40,7 +67,28 @@ func _place(scene: PackedScene, pos: Vector3, size: Vector3) -> Node3D:
 	elif scene == CHURN: replacement = ART_CHURN
 	elif scene == COTTAGE: replacement = ART_COTTAGE
 	elif scene == MUSHROOM: replacement = ART_MUSHROOM
+	if scene in [FLOWER,MUSHROOM,FENCE,CRYSTAL]:
+		pos = _keep_decoration_on_shore(pos)
 	return _art(replacement,pos,size)
+
+func _keep_decoration_on_shore(pos: Vector3) -> Vector3:
+	# Keep the former square-edge dressing inside the new rounded footprint.
+	pos.x = clampf(pos.x,-4.4,4.4)
+	var center_z := -3.0
+	var half_z := 4.8
+	var phase := 0.3
+	if pos.z < -10.0 and pos.z > -21.0:
+		center_z = -15.0
+		half_z = 3.6
+		phase = 1.1
+	elif pos.z <= -21.0:
+		center_z = -28.0
+		half_z = 4.8
+		phase = 2.2
+	pos.z = clampf(pos.z,center_z-half_z,center_z+half_z)
+	var local_z := pos.z-center_z
+	pos.y = 0.14*sin(pos.x*0.42+phase)*cos(local_z*0.35-phase) + 0.055*sin(local_z*0.70+pos.x*0.32)
+	return pos
 
 func _art(scene: PackedScene, pos: Vector3, size: Vector3) -> Node3D:
 	var node := scene.instantiate() as Node3D
@@ -81,22 +129,15 @@ func _environment() -> void:
 	add_child(sun)
 
 func _river(pos: Vector3, size: Vector2) -> void:
-	var shader := Shader.new()
-	shader.code = "shader_type spatial; render_mode cull_disabled; void fragment(){ float flow=sin(UV.x*27.0+sin(UV.y*8.0)-TIME*0.65)*0.018+sin(UV.x*65.0-UV.y*5.0-TIME)*0.006; ALBEDO=vec3(0.93,0.83,0.65)+flow; ROUGHNESS=0.32; SPECULAR=0.4; }"
-	var mat := ShaderMaterial.new()
-	mat.shader = shader
-	var mesh := PlaneMesh.new()
-	mesh.size = size
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = mat
-	node.position = pos
-	add_child(node)
+	var channel = ART_CHANNEL.instantiate()
+	channel.position = pos
+	channel.extent = size
+	add_child(channel)
 
 func _moving_bridge(pos: Vector3, travel: Vector3) -> void:
 	var bridge = PLATFORM.instantiate()
 	bridge.position = pos
-	bridge.size = Vector3(3.3,0.25,2.8)
+	bridge.size = Vector3(3.3,0.25,3.2)
 	bridge.tint = Color("76533d")
 	bridge.travel = travel
 	bridge.period = 3.0

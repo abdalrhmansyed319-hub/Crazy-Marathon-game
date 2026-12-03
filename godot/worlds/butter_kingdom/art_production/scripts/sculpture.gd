@@ -3,11 +3,21 @@ extends Node3D
 @export_enum("Tree", "Cascade", "Churn", "Cottage", "Plants", "Sign", "Debris", "Ridge", "Mushroom", "Barrel", "Bridge") var kind := "Tree"
 @export var variant := 0
 const PALETTE = preload("res://worlds/butter_kingdom/art_production/scripts/palette.gd")
+static var sculpt_cache: Dictionary = {}
 var surfaces: Dictionary = {}
 var operating := false
 var crank: Node3D
 
 func _ready() -> void:
+	var cache_key := kind + ":" + str(variant)
+	if kind != "Churn" and sculpt_cache.has(cache_key):
+		for entry in sculpt_cache[cache_key]:
+			var visual := MeshInstance3D.new()
+			visual.name = entry[0]
+			visual.mesh = entry[1]
+			add_child(visual)
+		set_process(false)
+		return
 	match kind:
 		"Tree": _tree()
 		"Cascade": _cascade()
@@ -21,6 +31,13 @@ func _ready() -> void:
 		"Barrel": _barrel()
 		"Bridge": _bridge()
 	_finish()
+	if kind != "Churn":
+		var entries: Array = []
+		for child in get_children():
+			if child is MeshInstance3D: entries.append([child.name,child.mesh])
+		sculpt_cache[cache_key] = entries
+	# Only the churn animates; all static sculpture nodes need no idle callback.
+	set_process(kind == "Churn")
 
 func _surface(material: String) -> SurfaceTool:
 	if not surfaces.has(material):
@@ -48,6 +65,7 @@ func _finish() -> void:
 		visual.name = "Sculpt_" + key
 		visual.mesh = st.commit()
 		add_child(visual)
+	surfaces.clear()
 
 func _tube(material: String, points: Array, radii: Array, segments := 10) -> void:
 	var st := _surface(material)
@@ -99,6 +117,17 @@ func _leaf(material: String, base: Vector3, tip: Vector3, width: float) -> void:
 func _tree() -> void:
 	var trunk := [Vector3.ZERO,Vector3(0.3,1.5,0),Vector3(-0.4,3,0.2),Vector3(0.2,4.7,0),Vector3(-0.2,6.4,0.1),Vector3(0,7.5,0)]
 	_tube("bark",trunk,[1.2,0.95,0.8,0.64,0.48,0.18],16)
+	# Twisting toasted cambium traces make the trunk read as a single landmark.
+	for strand in range(3):
+		var points := []
+		var widths := []
+		for step in range(11):
+			var t := float(step)/10.0
+			var angle := t*PI*2.2 + TAU*strand/3.0
+			var radius := 1.05-0.55*t
+			points.append(Vector3(cos(angle)*radius+0.1*sin(t*8),0.35+t*5.4,sin(angle)*radius))
+			widths.append(0.055*(1.0-t*0.6))
+		_tube("wood",points,widths,6)
 	for i in range(9):
 		var a := TAU*i/9.0
 		var dir := Vector3(cos(a),0,sin(a))
@@ -129,6 +158,15 @@ func _cascade() -> void:
 			var p := Vector3(x+0.08*sin(t*7+strip),5.05-t*4.8,-1.05-0.58*sin(t*PI*0.5))
 			var q := Vector3(x+0.08*sin(u*7+strip),5.05-u*4.8,-1.05-0.58*sin(u*PI*0.5))
 			_quad(st,p+Vector3.LEFT*0.24,p+Vector3.RIGHT*0.24,q+Vector3.LEFT*0.24,q+Vector3.RIGHT*0.24,Vector2(0,t*3),Vector2(1,u*3))
+	# Whipped lips accent each shelf without transparent particles or extra materials.
+	for layer in range(3):
+		var points := []
+		var widths := []
+		for i in range(13):
+			var x := -2.3+float(i)*0.38
+			points.append(Vector3(x,1.25+layer*1.22+0.07*sin(float(i)*1.4),-1.58+layer*0.1))
+			widths.append(0.10+0.025*sin(float(i)*2.0))
+		_tube("cream",points,widths,6)
 	_blob("cream",Vector3(0,0.18,-2),Vector3(4.1,0.18,2.25),1)
 	for i in range(18):
 		var a := TAU*i/18
@@ -151,6 +189,15 @@ func _churn() -> void:
 	for i in range(10):
 		var a := TAU*i/10
 		_tube("metal",[Vector3(0,1.5,2.1),Vector3(cos(a)*0.95,1.5+sin(a)*0.95,2.1)],[0.08,0.08],6)
+	# A rim and central hub complete the front gear; all parts share the metal surface.
+	var gear_rim := []
+	var gear_width := []
+	for i in range(25):
+		var angle := TAU*float(i)/24.0
+		gear_rim.append(Vector3(cos(angle)*0.98,1.5+sin(angle)*0.98,2.1))
+		gear_width.append(0.065)
+	_tube("metal",gear_rim,gear_width,6)
+	_blob("metal",Vector3(0,1.5,2.1),Vector3(0.22,0.22,0.12),0)
 	_tube("wood",[Vector3(0,4.6,0),Vector3(0,6,0)],[0.22,0.22])
 	crank = Node3D.new()
 	crank.position = Vector3(0,6,0)
@@ -246,11 +293,11 @@ func _bridge() -> void:
 		var points := []
 		var widths := []
 		for i in range(7):
-			var z := -1.35+float(i)*0.45
+			var z := -1.5+float(i)*0.5
 			_tube("wood",[Vector3(side*1.4,0,z),Vector3(side*1.4,0.82,z)],[0.075,0.06],6)
 			points.append(Vector3(side*1.4,0.84-0.12*sin(PI*float(i)/6),z))
 			widths.append(0.055)
 		_tube("bark",points,widths,6)
 	for i in range(8):
-		var z := -1.24+float(i)*0.35
+		var z := -1.4+float(i)*0.4
 		_tube("wood",[Vector3(-1.48,0,z),Vector3(1.48,0,z)],[0.13,0.13],6)
