@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="SUPER TOAST"
-run/main_scene="res://worlds/butter_kingdom/art_production/ButterMeadowsArt.tscn"
+run/main_scene="res://worlds/butter_kingdom/reference_world/ButterKingdomEnvironment.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
