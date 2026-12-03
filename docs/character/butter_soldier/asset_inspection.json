@@ -1,0 +1,291 @@
+{
+  "file": "Meshy_AI_Butter_Brigade_20261202_animate.glb",
+  "sha256": "238a05b973063985b175ac2aae507048a792ec999b8e8146ea7fec7593049d17",
+  "bytes": 12663764,
+  "meshes": 1,
+  "skins": 1,
+  "materials": 1,
+  "images": [
+    {
+      "name": "Image_2",
+      "mime": "image/png"
+    },
+    {
+      "name": "Image_0",
+      "mime": "image/jpeg"
+    },
+    {
+      "name": "Image_1",
+      "mime": "image/png"
+    }
+  ],
+  "vertices": 71616,
+  "triangles": 116550,
+  "bounds_min": [
+    -0.4331592321395874,
+    -1.6431889182655368e-09,
+    -0.3333812654018402
+  ],
+  "bounds_max": [
+    0.4331591725349426,
+    1.7000000476837158,
+    0.3333812654018402
+  ],
+  "weight_sum_min": 0.9999998600687832,
+  "weight_sum_max": 1.0000001285225153,
+  "joint_index_max": 26,
+  "joints": [
+    {
+      "name": "mixamorig:Hips",
+      "parent": "SmartRigArmature"
+    },
+    {
+      "name": "mixamorig:Spine",
+      "parent": "mixamorig:Hips"
+    },
+    {
+      "name": "mixamorig:Spine1",
+      "parent": "mixamorig:Spine"
+    },
+    {
+      "name": "mixamorig:Spine2",
+      "parent": "mixamorig:Spine1"
+    },
+    {
+      "name": "mixamorig:Neck",
+      "parent": "mixamorig:Spine2"
+    },
+    {
+      "name": "mixamorig:Head",
+      "parent": "mixamorig:Neck"
+    },
+    {
+      "name": "mixamorig:HeadTop_End",
+      "parent": "mixamorig:Head"
+    },
+    {
+      "name": "headfront",
+      "parent": "mixamorig:Head"
+    },
+    {
+      "name": "mixamorig:LeftShoulder",
+      "parent": "mixamorig:Spine2"
+    },
+    {
+      "name": "mixamorig:LeftArm",
+      "parent": "mixamorig:LeftShoulder"
+    },
+    {
+      "name": "mixamorig:LeftForeArm",
+      "parent": "mixamorig:LeftArm"
+    },
+    {
+      "name": "mixamorig:LeftHand",
+      "parent": "mixamorig:LeftForeArm"
+    },
+    {
+      "name": "Bone_022",
+      "parent": "mixamorig:LeftHand"
+    },
+    {
+      "name": "mixamorig:RightShoulder",
+      "parent": "mixamorig:Spine2"
+    },
+    {
+      "name": "mixamorig:RightArm",
+      "parent": "mixamorig:RightShoulder"
+    },
+    {
+      "name": "mixamorig:RightForeArm",
+      "parent": "mixamorig:RightArm"
+    },
+    {
+      "name": "mixamorig:RightHand",
+      "parent": "mixamorig:RightForeArm"
+    },
+    {
+      "name": "Bone_023",
+      "parent": "mixamorig:RightHand"
+    },
+    {
+      "name": "mixamorig:LeftUpLeg",
+      "parent": "mixamorig:Hips"
+    },
+    {
+      "name": "mixamorig:LeftLeg",
+      "parent": "mixamorig:LeftUpLeg"
+    },
+    {
+      "name": "mixamorig:LeftFoot",
+      "parent": "mixamorig:LeftLeg"
+    },
+    {
+      "name": "mixamorig:LeftToeBase",
+      "parent": "mixamorig:LeftFoot"
+    },
+    {
+      "name": "mixamorig:LeftToe_End",
+      "parent": "mixamorig:LeftToeBase"
+    },
+    {
+      "name": "mixamorig:RightUpLeg",
+      "parent": "mixamorig:Hips"
+    },
+    {
+      "name": "mixamorig:RightLeg",
+      "parent": "mixamorig:RightUpLeg"
+    },
+    {
+      "name": "mixamorig:RightFoot",
+      "parent": "mixamorig:RightLeg"
+    },
+    {
+      "name": "mixamorig:RightToeBase",
+      "parent": "mixamorig:RightFoot"
+    },
+    {
+      "name": "mixamorig:RightToe_End",
+      "parent": "mixamorig:RightToeBase"
+    }
+  ],
+  "clips": [
+    {
+      "name": "Running",
+      "duration": 0.6333333253860474,
+      "channels": 72,
+      "fps_median": 30.00000178813945,
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_022",
+        "Bone_023"
+      ],
+      "targets_outside_skin": [],
+      "hip_net": [
+        7.450580596923828e-09,
+        5.960464477539063e-08,
+        1.6763806343078613e-08
+      ],
+      "hip_range": [
+        0.014463232131674886,
+        0.05338948965072632,
+        0.05102004297077656
+      ]
+    },
+    {
+      "name": "Walking",
+      "duration": 1.0333333015441895,
+      "channels": 72,
+      "fps_median": 30.00000178813945,
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_022",
+        "Bone_023"
+      ],
+      "targets_outside_skin": [],
+      "hip_net": [
+        1.1175870895385742e-08,
+        -5.960464477539063e-08,
+        2.7939677238464355e-09
+      ],
+      "hip_range": [
+        0.03943629376590252,
+        0.04911071062088013,
+        0.04016757383942604
+      ]
+    },
+    {
+      "name": "Alert",
+      "duration": 4.0,
+      "channels": 72,
+      "fps_median": 30.000028610256777,
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_022",
+        "Bone_023"
+      ],
+      "targets_outside_skin": [],
+      "hip_net": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hip_range": [
+        0.04391740821301937,
+        0.030472218990325928,
+        0.01849949700408615
+      ]
+    },
+    {
+      "name": "Boxing_Practice",
+      "duration": 6.833333492279053,
+      "channels": 72,
+      "fps_median": 30.000028610256777,
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_022",
+        "Bone_023"
+      ],
+      "targets_outside_skin": [],
+      "hip_net": [
+        -0.3108215108513832,
+        5.960464477539063e-08,
+        0.09770211577415466
+      ],
+      "hip_range": [
+        0.9065274838358164,
+        0.20706921815872192,
+        0.5073306709527969
+      ]
+    },
+    {
+      "name": "Dead",
+      "duration": 2.9666666984558105,
+      "channels": 72,
+      "fps_median": 30.000028610256777,
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_022",
+        "Bone_023"
+      ],
+      "targets_outside_skin": [],
+      "hip_net": [
+        0.0920121856033802,
+        -0.36066119372844696,
+        0.4063055054284632
+      ],
+      "hip_range": [
+        0.10623520240187645,
+        0.479331836104393,
+        0.622590959072113
+      ]
+    },
+    {
+      "name": "Run_03",
+      "duration": 0.800000011920929,
+      "channels": 72,
+      "fps_median": 30.00000178813945,
+      "unanimated_joints": [
+        "mixamorig:HeadTop_End",
+        "headfront",
+        "Bone_022",
+        "Bone_023"
+      ],
+      "targets_outside_skin": [],
+      "hip_net": [
+        0.00028079934418201447,
+        0.00217592716217041,
+        0.0004901010543107986
+      ],
+      "hip_range": [
+        0.010177983902394772,
+        0.05089306831359863,
+        0.023643000051379204
+      ]
+    }
+  ]
+}

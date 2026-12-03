@@ -1,0 +1,22 @@
+# Butter Brigade — source and integration
+
+Original supplied file: `Meshy_AI_Butter_Brigade_20261202_animate.glb`, copied unchanged to `godot/assets/butter_soldier/butter_brigade_source.glb`; SHA-256 `238a05b973063985b175ac2aae507048a792ec999b8e8146ea7fec7593049d17` matches Drive. Godot import outputs go to `.godot`, separately from source. The GLB contains one skinned character mesh, not multiple independent variants: 71,616 vertices, 116,550 triangles, one 28-joint skeleton, one material and three embedded images. Mesh bounds are X −0.433..0.433, Y approximately 0..1.7, Z −0.333..0.333; rest feet are at ground level. Bone weights sum approximately 1.0 and joint indices are in range. Source topology, skeleton, materials and animations remain intact. More detail and all joint names appear in `asset_inspection.json`.
+
+All six source clips (30 Hz):
+
+| Clip | Duration | Inspected role / use |
+|---|---:|---|
+| Alert | 4.000 s | standing lookout; used as stationary alert/idle and during hit stun; looping |
+| Walking | 1.033 s | walk; patrol, looping |
+| Running | 0.633 s | running; pursuit, looping |
+| Run_03 | 0.800 s | alternate running; preview only, looping |
+| Boxing_Practice | 6.833 s | boxing practice; preview only, one-shot |
+| Dead | 2.967 s | collapse; one-shot then removal |
+
+`cpu_pose_samples.jpg` shows approximate CPU-skinned front views at 0/25/50/75/100% of each clip, not Godot screenshots or a continuous-playback review. `Boxing_Practice` is a long moving practice sequence, with about 0.31 m net hip X displacement and a roughly 0.91 m hip X range; it is not treated as a clean in-place attack. No source idle, dedicated hit reaction or dedicated short attack has been identified. The standing Alert clip is used as an approximation for idle/stagger/windup; the red circle and timed damage implement an attack **without claiming it has a strike animation**. `Dead` does contain hip movement; this moves the model pose, not the physics body. Root motion is not applied to physics. CPU skinning at every source frame estimates minimum mesh Y relative to the flat rest floor: Alert −0.021 m, Walking −0.0039 m, Running −0.0006 m and Dead −0.229 m (whole mesh). These are possible penetration risks, particularly the death collapse; no correction was added to conceal them. See `floor_sample_metrics.json`. The apparent forward direction, actual foot contact and deformation still require graphical verification.
+
+`godot/scenes/enemies/ButterSoldier.tscn` is reusable. It patrols within local waypoints, detects/approaches within a leash, checks the floor ahead, warns for 0.65 s, damages at short range with a 2 s cooldown, accepts three hits, plays Dead and removes itself. Five instances are placed in the Meadow prototype on island routes, including a gate-area pair and exit pair. Toastie has five health, temporary invulnerability after damage, health UI and checkpoint respawn; attack uses the shared desktop/touch input adapter. Attack currently damages the nearest soldier in range and has no player strike animation; soldier warning is a static red disc, not a weapon-swing animation. Soldiers use a separate collision layer, so they collide with ground but do not physically block Toastie; range checks handle combat. No navigation mesh, line-of-sight occlusion, sophisticated group tactics, persistence across reload, or mobile balancing is claimed.
+
+Run the prototype by opening `godot/worlds/butter_kingdom/ButterMeadowsPrototype.tscn` in Godot 4.7.2 and pressing F6; click attacks, E uses the churn, R returns to checkpoint. Touch UI adds Attack alongside Jump, Use and Run. For standalone animation review open `godot/scenes/enemies/ButterSoldierReview.tscn` and press F6. Preview buttons enumerate all six source clips.
+
+Godot `4.7.2.stable.custom_build` headless imported a clean isolated project and passed `godot/butter_soldier_smoke.gd`: all six preview buttons and changing 28-bone poses, floor contact, patrol, detection/chase, visible windup state before damage, cooldown, player damage, enemy damage/death/removal, and five meadow instances. `world_meadow_smoke.gd` and `new_toast_smoke.gd` also passed headless. The test does not render, click physically, measure animation appearance, or validate mobile devices. Numerical/source analysis and sampled stills cannot establish gameplay fairness or visual quality; review and mobile device testing remain essential.

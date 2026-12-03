@@ -2,6 +2,7 @@ extends Node3D
 ## First-world vertical slice. This scene is intentionally not a campaign release.
 const PLATFORM = preload("res://scenes/world/Platform.tscn")
 const PLAYER = preload("res://NewToastPlayer.tscn")
+const SOLDIER = preload("res://scenes/enemies/ButterSoldier.tscn")
 var player: CharacterBody3D
 var checkpoint := Vector3(0, 0.12, 0)
 var collected := 0
@@ -10,6 +11,11 @@ var completed := false
 var gate: StaticBody3D
 var status: Label
 var controls
+var player_health := 5
+var invulnerable := 0.0
+var attack_cooldown := 0.0
+var health_label: Label
+var soldiers: Array[Node] = []
 var _touch_id := -1
 var _touch_origin := Vector2.ZERO
 
@@ -20,9 +26,14 @@ func _ready() -> void:
 	add_child(player)
 	controls = player.get_node("CharacterInput")
 	_build_hud()
+	_spawn_encounters()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if DisplayServer.is_touchscreen_available() else Input.MOUSE_MODE_CAPTURED
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	invulnerable = maxf(0.0, invulnerable - delta)
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	if controls.consume("attack") and attack_cooldown <= 0:
+		_attack()
 	if player.global_position.y < -4.0:
 		_respawn()
 	if controls.consume("interact"):
@@ -39,10 +50,60 @@ func _physics_process(_delta: float) -> void:
 func _respawn() -> void:
 	player.global_position = checkpoint
 	player.velocity = Vector3.ZERO
+	player_health = 5
+	invulnerable = 1.0
+	if health_label != null: health_label.text = "Health: %d / 5" % player_health
 	player.jump_phase = "ground"
 	player.queued_jump = false
 	controls.clear()
 	status.text = "Returned to checkpoint."
+
+func _spawn_encounters() -> void:
+	# Deliberate island-based routes; no guards stand on narrow moving bridges.
+	_spawn_soldier(Vector3(3.2, 0.08, -5.2), Vector3(-2.0, 0, 0), 3.5)
+	_spawn_soldier(Vector3(-2.8, 0.08, -16.5), Vector3(1.0, 0, 0), 3.5)
+	_spawn_soldier(Vector3(2.8, 0.08, -17.0), Vector3(0, 0, 1.4), 3.2)
+	_spawn_soldier(Vector3(-2.8, 0.08, -28.0), Vector3(1.2, 0, 0), 4.0)
+	_spawn_soldier(Vector3(2.8, 0.08, -30.0), Vector3(-1.2, 0, 0), 4.0)
+
+func _spawn_soldier(pos: Vector3, patrol: Vector3, detect: float) -> void:
+	var soldier = SOLDIER.instantiate()
+	soldier.position = pos
+	soldier.patrol_offset = patrol
+	soldier.detection_range = detect
+	soldier.leash_range = 4.2
+	soldier.target = player
+	soldier.attack_landed.connect(_on_soldier_attack)
+	soldiers.append(soldier)
+	add_child(soldier)
+
+func _attack() -> void:
+	attack_cooldown = 0.65
+	var nearest: Node3D = null
+	var best := 1.9
+	for soldier in soldiers:
+		if not is_instance_valid(soldier) or soldier.state == "dead": continue
+		var delta: Vector3 = soldier.global_position - player.global_position
+		if absf(delta.y) > 1.1: continue
+		delta.y = 0
+		if delta.length() < best:
+			best = delta.length()
+			nearest = soldier
+	if nearest != null:
+		nearest.call("receive_damage", 1)
+		status.text = "Hit! Soldier health: %d" % int(nearest.get("health"))
+	else:
+		status.text = "Attack missed. Get closer to a soldier."
+
+func _on_soldier_attack(_soldier: Node, victim: Node) -> void:
+	if victim != player or invulnerable > 0: return
+	player_health -= 1
+	invulnerable = 1.2
+	health_label.text = "Health: %d / 5" % player_health
+	status.text = "Toastie was hit! Move away from the red warning circle."
+	if player_health <= 0:
+		_respawn()
+		status.text = "Defeated — returned to checkpoint."
 
 func _platform(pos: Vector3, size: Vector3, color: Color, travel := Vector3.ZERO, duration := 4.0) -> void:
 	var platform = PLATFORM.instantiate()
@@ -210,8 +271,11 @@ func _build_hud() -> void:
 	title.text = "BUTTER MEADOWS — EARLY VERTICAL SLICE"
 	rows.add_child(title)
 	var help := Label.new()
-	help.text = "WASD move · Shift run · Space jump · E interact · mouse camera\nCross the stream, save the checkpoint, turn the teal churn."
+	help.text = "WASD move · Shift run · Space jump · E use · click attack · mouse camera\nCross the stream, save the checkpoint, turn the teal churn."
 	rows.add_child(help)
+	health_label = Label.new()
+	health_label.text = "Health: 5 / 5"
+	rows.add_child(health_label)
 	status = Label.new()
 	status.text = "Collect golden crumbs and find the gate switch."
 	rows.add_child(status)
@@ -235,16 +299,17 @@ func _add_touch_buttons(canvas: CanvasLayer) -> void:
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	joystick.add_child(pad)
 	joystick.gui_input.connect(func(event): _joystick_input(event, joystick))
-	var names := ["JUMP", "USE", "RUN"]
+	var names := ["JUMP", "USE", "RUN", "ATTACK"]
 	for i in range(names.size()):
 		var button := Button.new()
 		button.text = names[i]
 		button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		button.position = Vector2(-310 + i * 100, -125)
+		button.position = Vector2(-410 + i * 100, -125)
 		button.size = Vector2(90, 80)
 		ui.add_child(button)
 		if i == 0: button.pressed.connect(controls.request_jump)
 		if i == 1: button.pressed.connect(controls.request_interact)
+		if i == 3: button.pressed.connect(controls.request_attack)
 		if i == 2:
 			button.button_down.connect(func(): controls.set_mobile_run(true))
 			button.button_up.connect(func(): controls.set_mobile_run(false))

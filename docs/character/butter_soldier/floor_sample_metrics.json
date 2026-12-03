@@ -1,0 +1,30 @@
+{
+  "Alert": {
+    "frames": 121,
+    "min_y": -0.02103607423143237,
+    "max_of_frame_min_y": -0.012499291223958046,
+    "foot_region_min_y": -0.02103607423143237,
+    "samples_below_minus_001": 121
+  },
+  "Walking": {
+    "frames": 32,
+    "min_y": -0.003935687931539647,
+    "max_of_frame_min_y": 0.03588010194784712,
+    "foot_region_min_y": -0.003935687931539647,
+    "samples_below_minus_001": 0
+  },
+  "Running": {
+    "frames": 20,
+    "min_y": -0.0005564392985555359,
+    "max_of_frame_min_y": 0.07669809600105398,
+    "foot_region_min_y": -0.0005564392985555359,
+    "samples_below_minus_001": 0
+  },
+  "Dead": {
+    "frames": 90,
+    "min_y": -0.22920876397295933,
+    "max_of_frame_min_y": 0.05571881647894393,
+    "foot_region_min_y": -0.017609558751149435,
+    "samples_below_minus_001": 3
+  }
+}
