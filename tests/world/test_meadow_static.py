@@ -16,7 +16,7 @@ class MeadowFiles(unittest.TestCase):
 
     def test_meadow_is_main_and_test_arena_is_preserved(self):
         project = (ROOT / 'godot/project.godot').read_text()
-        self.assertIn('run/main_scene="res://worlds/butter_kingdom/level_01_butter_meadows/ButterMeadows.tscn"', project)
+        self.assertIn('run/main_scene="res://worlds/butter_kingdom/art_production/ButterMeadowsArt.tscn"', project)
         self.assertTrue((ROOT / "godot/NewToastArena.tscn").is_file())
 
 if __name__ == '__main__':
