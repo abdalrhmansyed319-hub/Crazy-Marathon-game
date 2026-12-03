@@ -14,9 +14,10 @@ class MeadowFiles(unittest.TestCase):
         for capability in ['func _respawn()', 'controls.consume("interact")', 'gate.queue_free()', 'func _crumb(', 'func _joystick_input(', 'func _add_touch_buttons(']:
             self.assertIn(capability, script)
 
-    def test_existing_test_arena_remains_main(self):
+    def test_meadow_is_main_and_test_arena_is_preserved(self):
         project = (ROOT / 'godot/project.godot').read_text()
-        self.assertIn('run/main_scene="res://NewToastArena.tscn"', project)
+        self.assertIn('run/main_scene="res://worlds/butter_kingdom/level_01_butter_meadows/ButterMeadows.tscn"', project)
+        self.assertTrue((ROOT / "godot/NewToastArena.tscn").is_file())
 
 if __name__ == '__main__':
     unittest.main()
