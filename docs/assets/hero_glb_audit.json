@@ -1,0 +1,108 @@
+[
+  {
+    "file": "godot/assets/external/kaykit-forest/prepared/Tree_1_C_Color1.glb",
+    "sha256": "6d26e4c868fdb71c98420efa2aa3840a19ec4a615bb87e359de3d64df1a8acbc",
+    "bytes": 96352,
+    "meshes": 1,
+    "materials": 1,
+    "images": [
+      "embedded"
+    ],
+    "primitives": [
+      {
+        "vertices": 1191,
+        "triangles": 1364,
+        "min": [
+          -2.745804786682129,
+          -0.3923197388648987,
+          -2.8766753673553467
+        ],
+        "max": [
+          3.945490837097168,
+          7.42193078994751,
+          2.8766770362854004
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kaykit-forest/prepared/Tree_2_D_Color1.glb",
+    "sha256": "0c4266008dbc963200fec6d9755cd5d633210e81cf28934d1ca418869915264c",
+    "bytes": 82976,
+    "meshes": 1,
+    "materials": 1,
+    "images": [
+      "embedded"
+    ],
+    "primitives": [
+      {
+        "vertices": 761,
+        "triangles": 1428,
+        "min": [
+          -2.450906991958618,
+          -0.39324718713760376,
+          -2.391054391860962
+        ],
+        "max": [
+          2.2887001037597656,
+          7.694401264190674,
+          1.6433088779449463
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kaykit-forest/prepared/Tree_3_C_Color1.glb",
+    "sha256": "c51156f00087391548249d981073f817ec942c0228e6cb3f34df761a1ba513a0",
+    "bytes": 121344,
+    "meshes": 1,
+    "materials": 1,
+    "images": [
+      "embedded"
+    ],
+    "primitives": [
+      {
+        "vertices": 1810,
+        "triangles": 2228,
+        "min": [
+          -3.238947868347168,
+          -0.3923197388648987,
+          -1.8776136636734009
+        ],
+        "max": [
+          2.393292188644409,
+          5.399654388427734,
+          2.747124195098877
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/polyhaven-boulder-01/prepared/boulder_01.glb",
+    "sha256": "00908a981f7cc7c89565c85a4c268c1e6eae677fc77d7331619c66d6a9f0f096",
+    "bytes": 5046524,
+    "meshes": 1,
+    "materials": 1,
+    "images": [
+      "embedded",
+      "embedded",
+      "embedded"
+    ],
+    "primitives": [
+      {
+        "vertices": 58588,
+        "triangles": 56591,
+        "min": [
+          -0.7480385899543762,
+          -0.07364296913146973,
+          -0.9457283616065979
+        ],
+        "max": [
+          0.5239759087562561,
+          0.9301872253417969,
+          0.8818937540054321
+        ]
+      }
+    ]
+  }
+]

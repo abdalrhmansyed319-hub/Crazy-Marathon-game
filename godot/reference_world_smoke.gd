@@ -15,12 +15,18 @@ func _run() -> void:
 	var castles := 0
 	var paths := 0
 	var dressing: Node = null
+	var hero: Node = null
 	for child in level.get_children():
 		if child.get_script() == load("res://worlds/butter_kingdom/reference_world/scripts/kingdom_landmark.gd"):
 			if child.landmark == "Windmill": mill = child
 			if child.landmark == "Castle": castles += 1
 		if child.is_in_group("reference_stone_paths"): paths += 1
 		if child.get_script() == load("res://worlds/butter_kingdom/reference_world/scripts/kenney_dressing.gd"): dressing = child
+		if child.get_script() == load("res://worlds/butter_kingdom/reference_world/scripts/hero_dressing.gd"): hero = child
+	if hero == null or hero.integration_report.size() != 4: _fail("hero assets did not load"); return
+	for asset in hero.integration_report:
+		var report: Dictionary = hero.integration_report[asset]
+		if report["placements"] < 1 or report["mesh_parts"] < 1 or report["textured_surfaces"] < 1: _fail("hero missing placement, mesh or texture: " + asset); return
 	if dressing == null or dressing.integration_report.size() != 11 or dressing.placed_count < 20:
 		_fail("external dressing did not load/place"); return
 	for name in dressing.integration_report:
@@ -35,7 +41,7 @@ func _run() -> void:
 	for destination in [Vector2(-4,-4),Vector2(-8,-6),Vector2(-11,-6),Vector2(-4,-5),Vector2(0,-7),Vector2(0,-11.5),Vector2(4,-14),Vector2(8,-15),Vector2(10,-15),Vector2(4,-15),Vector2(0,-18),Vector2(0,-22.6),Vector2(0,-28),Vector2(0,-32)]:
 		if not await _walk_to(level,destination): _fail("route failed: " + str(destination)); return
 	if level.checkpoint.z > -10 or not level.completed: _fail("checkpoint or exit"); return
-	print("REFERENCE_WORLD_SMOKE PASS: capsule route including village, two bridges, checkpoint and exit; windmill animation; 11 external meshes; no soldiers (headless, damage suppressed)")
+	print("REFERENCE_WORLD_SMOKE PASS: capsule route including village, two bridges, checkpoint and exit; windmill animation; 11 decorative and 4 candidate hero assets; no soldiers (headless, damage suppressed)")
 	quit(0)
 func _walk_to(level: Node, dest: Vector2) -> bool:
 	for frame in range(900):

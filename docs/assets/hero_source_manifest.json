@@ -1,0 +1,72 @@
+[
+  {
+    "path": "godot/assets/external/kaykit-forest/source/License.txt",
+    "bytes": 1469,
+    "sha256": "987811fa42c7548ad487324531813b0210ee6d1ebd410089e881820630e3be54"
+  },
+  {
+    "path": "godot/assets/external/kaykit-forest/source/Tree_1_C_Color1.bin",
+    "bytes": 46296,
+    "sha256": "b5d131c607d96b71583e515a48e28c22b1c67831a0290c850aa32c8980480eed"
+  },
+  {
+    "path": "godot/assets/external/kaykit-forest/source/Tree_1_C_Color1.gltf",
+    "bytes": 3064,
+    "sha256": "ffb1e44646cd8dbe9902dd31bf94e64e1a3de5523d1b1f819acdbef09b42d45f"
+  },
+  {
+    "path": "godot/assets/external/kaykit-forest/source/Tree_2_D_Color1.bin",
+    "bytes": 32920,
+    "sha256": "d9caf803a9cf09b08a3b33a77d7f42451a82328548fd41fd0c96e0237af57414"
+  },
+  {
+    "path": "godot/assets/external/kaykit-forest/source/Tree_2_D_Color1.gltf",
+    "bytes": 3060,
+    "sha256": "5587568a8bea42e3a0fbdce36f16888a62fdb923b283c49317e10b03c2e4aaec"
+  },
+  {
+    "path": "godot/assets/external/kaykit-forest/source/Tree_3_C_Color1.bin",
+    "bytes": 71288,
+    "sha256": "4b07b4e42e49ac5753817daa56573f262111c818334fc28169d66f67ab1e0de7"
+  },
+  {
+    "path": "godot/assets/external/kaykit-forest/source/Tree_3_C_Color1.gltf",
+    "bytes": 3066,
+    "sha256": "a1da502f099639153a6fa02c01b61f684f9c674754da71fe6939dc0b92e97b13"
+  },
+  {
+    "path": "godot/assets/external/kaykit-forest/source/forest_texture.png",
+    "bytes": 48679,
+    "sha256": "406c01e0ac1d3368fc7b26ff5fb0d3335ba5e48bd19a703540ed92ee3971ea39"
+  },
+  {
+    "path": "godot/assets/external/polyhaven-boulder-01/source/LICENSE.txt",
+    "bytes": 7048,
+    "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+  },
+  {
+    "path": "godot/assets/external/polyhaven-boulder-01/source/boulder_01.bin",
+    "bytes": 2938808,
+    "sha256": "7f5b06503d62bd95bfe9c6b8a354a5cc8ff04a4d271a8cf87a3e3125db4232d7"
+  },
+  {
+    "path": "godot/assets/external/polyhaven-boulder-01/source/boulder_01_1k.gltf",
+    "bytes": 2773,
+    "sha256": "51487934db898b4c24072780a451e34eca5c02e3ada24a62bbc600bbc4019e92"
+  },
+  {
+    "path": "godot/assets/external/polyhaven-boulder-01/source/textures/boulder_01_arm_1k.jpg",
+    "bytes": 659386,
+    "sha256": "c57187c5746b6be913fa53846cb44ff78743e7ca5000f131c9627b99563c2b87"
+  },
+  {
+    "path": "godot/assets/external/polyhaven-boulder-01/source/textures/boulder_01_diff_1k.jpg",
+    "bytes": 987467,
+    "sha256": "c38f0e918f6dc16b8d386ba3cdd89805c78320c119a1ceec85856f82b09a65b8"
+  },
+  {
+    "path": "godot/assets/external/polyhaven-boulder-01/source/textures/boulder_01_nor_gl_1k.jpg",
+    "bytes": 1183552,
+    "sha256": "0810cf6e89d89bb6eb065b4d2e2855288f5dcbd2c15c6e40ab90d462021b50aa"
+  }
+]

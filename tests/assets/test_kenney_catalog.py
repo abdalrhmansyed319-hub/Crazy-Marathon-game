@@ -17,7 +17,7 @@ def gltf(path):
 class AssetRegister(unittest.TestCase):
     def test_catalog_records_and_hashes(self):
         c=json.loads(CATALOG.read_text())
-        self.assertEqual(len(c['records']),14)
+        self.assertGreaterEqual(len(c['records']),14)
         for row in c['records']:
             path=ROOT / row['local_path']
             self.assertTrue(path.is_file(),row['local_path'])

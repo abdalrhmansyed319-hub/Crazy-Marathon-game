@@ -1,6 +1,7 @@
 extends "res://worlds/butter_kingdom/art_production/scripts/art_meadows.gd"
 ## Environment-only review scene. The earlier playable scenes remain untouched.
 const KENNEY_DRESSING = preload("res://worlds/butter_kingdom/reference_world/scenes/KenneyDressing.tscn")
+const HERO_DRESSING = preload("res://worlds/butter_kingdom/reference_world/scenes/HeroDressing.tscn")
 const CAPSULE = preload("res://worlds/butter_kingdom/reference_world/scenes/TraversalCapsule.tscn")
 const WINDMILL = preload("res://worlds/butter_kingdom/reference_world/scenes/Windmill.tscn")
 const CASTLE = preload("res://worlds/butter_kingdom/reference_world/scenes/Castle.tscn")
@@ -76,6 +77,7 @@ func _build_world() -> void:
 	_path(Vector3(0,0,-28),12,2.2,1.4)
 	_path(Vector3(8.8,-0.18,-15),10,1.1,1.0)
 	add_child(KENNEY_DRESSING.instantiate())
+	add_child(HERO_DRESSING.instantiate())
 
 func _terrain(pos: Vector3, extent: Vector2, phase: float) -> void:
 	# Only the walkable crown collides. The decorative vertical skirt must not
