@@ -1,0 +1,504 @@
+[
+  {
+    "file": "godot/assets/external/kenney/nature-kit/flower_purpleA.glb",
+    "sha256": "f6fc34c96a03420a74fe36d4c2d0ec88f15204fcad99cd1416c3c4ecb22e48c4",
+    "bytes": 7112,
+    "meshes": 1,
+    "materials": 2,
+    "images": [],
+    "primitives": [
+      {
+        "vertices": 134,
+        "triangles": 40,
+        "min": [
+          -0.1045345,
+          0,
+          -0.09052953
+        ],
+        "max": [
+          0.05456302,
+          0.242499992,
+          0.09052953
+        ]
+      },
+      {
+        "vertices": 134,
+        "triangles": 36,
+        "min": [
+          -0.1045345,
+          0,
+          -0.09052953
+        ],
+        "max": [
+          0.05456302,
+          0.242499992,
+          0.09052953
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/nature-kit/flower_yellowA.glb",
+    "sha256": "8a3b08cd2ca411c21f9c581d5bda651d78b13c50cba45ad8fa0389398ead6d1d",
+    "bytes": 7120,
+    "meshes": 1,
+    "materials": 2,
+    "images": [],
+    "primitives": [
+      {
+        "vertices": 134,
+        "triangles": 40,
+        "min": [
+          -0.1045345,
+          0,
+          -0.09052953
+        ],
+        "max": [
+          0.05456302,
+          0.1925,
+          0.09052953
+        ]
+      },
+      {
+        "vertices": 134,
+        "triangles": 36,
+        "min": [
+          -0.1045345,
+          0,
+          -0.09052953
+        ],
+        "max": [
+          0.05456302,
+          0.1925,
+          0.09052953
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/nature-kit/flower_yellowB.glb",
+    "sha256": "aaa8707779a5de59f881f80185bc507b35ec3fd5f23a39d6447ef61141dcd4f5",
+    "bytes": 11256,
+    "meshes": 1,
+    "materials": 2,
+    "images": [],
+    "primitives": [
+      {
+        "vertices": 234,
+        "triangles": 64,
+        "min": [
+          -0.1287269,
+          0,
+          -0.119589768
+        ],
+        "max": [
+          0.07860767,
+          0.1585,
+          0.119589768
+        ]
+      },
+      {
+        "vertices": 234,
+        "triangles": 90,
+        "min": [
+          -0.1287269,
+          0,
+          -0.119589768
+        ],
+        "max": [
+          0.07860767,
+          0.1585,
+          0.119589768
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/nature-kit/grass_leafsLarge.glb",
+    "sha256": "a68b9b3d9639afaeb4ace840d5a8e3f21ffc4e8afc1eab15566500fbb2bee3e3",
+    "bytes": 13988,
+    "meshes": 1,
+    "materials": 1,
+    "images": [],
+    "primitives": [
+      {
+        "vertices": 336,
+        "triangles": 144,
+        "min": [
+          -0.241610274,
+          -1.80477853e-16,
+          -0.243062243
+        ],
+        "max": [
+          0.23428686,
+          0.1425,
+          0.244245991
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/nature-kit/mushroom_tanGroup.glb",
+    "sha256": "2dc979485f164d7dce34329096271f44e0c9ea329c104251d94bcfbc8f8fe05e",
+    "bytes": 14956,
+    "meshes": 1,
+    "materials": 2,
+    "images": [],
+    "primitives": [
+      {
+        "vertices": 354,
+        "triangles": 96,
+        "min": [
+          -0.136329442,
+          0,
+          -0.112013608
+        ],
+        "max": [
+          0.133301556,
+          0.250488,
+          0.142182991
+        ]
+      },
+      {
+        "vertices": 354,
+        "triangles": 48,
+        "min": [
+          -0.136329442,
+          0,
+          -0.112013608
+        ],
+        "max": [
+          0.133301556,
+          0.250488,
+          0.142182991
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/nature-kit/plant_bushDetailed.glb",
+    "sha256": "2e0487020d68ccf664435db9d829c78ae00e6d2785ee3ec10b9f89cc70a10406",
+    "bytes": 10172,
+    "meshes": 1,
+    "materials": 1,
+    "images": [],
+    "primitives": [
+      {
+        "vertices": 232,
+        "triangles": 104,
+        "min": [
+          -0.301271856,
+          0,
+          -0.301271856
+        ],
+        "max": [
+          0.301271856,
+          0.360410929,
+          0.301271856
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/nature-kit/rock_largeB.glb",
+    "sha256": "caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b",
+    "bytes": 8560,
+    "meshes": 1,
+    "materials": 3,
+    "images": [],
+    "primitives": [
+      {
+        "vertices": 163,
+        "triangles": 67,
+        "min": [
+          -0.383357555,
+          -5.86553e-16,
+          -0.5077307
+        ],
+        "max": [
+          0.383357555,
+          0.430254,
+          0.5077307
+        ]
+      },
+      {
+        "vertices": 163,
+        "triangles": 9,
+        "min": [
+          -0.383357555,
+          -5.86553e-16,
+          -0.5077307
+        ],
+        "max": [
+          0.383357555,
+          0.430254,
+          0.5077307
+        ]
+      },
+      {
+        "vertices": 163,
+        "triangles": 9,
+        "min": [
+          -0.383357555,
+          -5.86553e-16,
+          -0.5077307
+        ],
+        "max": [
+          0.383357555,
+          0.430254,
+          0.5077307
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/nature-kit/tree_oak_fall.glb",
+    "sha256": "43a258d17b5428d8ef525a19e30e667caeeb330b6f3cb367a07da12093ff97a1",
+    "bytes": 14640,
+    "meshes": 1,
+    "materials": 2,
+    "images": [],
+    "primitives": [
+      {
+        "vertices": 324,
+        "triangles": 64,
+        "min": [
+          -0.320277065,
+          1.60296534e-31,
+          -0.369824
+        ],
+        "max": [
+          0.320276946,
+          1.22623992,
+          0.369824
+        ]
+      },
+      {
+        "vertices": 324,
+        "triangles": 132,
+        "min": [
+          -0.320277065,
+          1.60296534e-31,
+          -0.369824
+        ],
+        "max": [
+          0.320276946,
+          1.22623992,
+          0.369824
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/fantasy-town-kit/cart.glb",
+    "sha256": "63503cd0a7398310e01aabc8e3663f711a7517394d23d179d0695157fee99d40",
+    "bytes": 52920,
+    "meshes": 3,
+    "materials": 1,
+    "images": [
+      "Textures/colormap.png"
+    ],
+    "primitives": [
+      {
+        "vertices": 352,
+        "triangles": 224,
+        "min": [
+          -0.32499998807907104,
+          6.99351694109329e-16,
+          -0.6449999809265137
+        ],
+        "max": [
+          0.32499998807907104,
+          0.5355013608932495,
+          0.6949999928474426
+        ]
+      },
+      {
+        "vertices": 294,
+        "triangles": 192,
+        "min": [
+          -0.12151220440864563,
+          0.0,
+          0.0
+        ],
+        "max": [
+          0.0,
+          0.46776020526885986,
+          0.46776020526885986
+        ]
+      },
+      {
+        "vertices": 294,
+        "triangles": 192,
+        "min": [
+          -0.12151220440864563,
+          0.0,
+          0.0
+        ],
+        "max": [
+          0.0,
+          0.46776020526885986,
+          0.46776020526885986
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/fantasy-town-kit/fence-broken.glb",
+    "sha256": "caa25191602fd94389e022c8e1f6a4963dd3b1457768e3ccff1dc8dbf4671aa4",
+    "bytes": 11960,
+    "meshes": 1,
+    "materials": 1,
+    "images": [
+      "Textures/colormap.png"
+    ],
+    "primitives": [
+      {
+        "vertices": 206,
+        "triangles": 124,
+        "min": [
+          0.24526816606521606,
+          -1.804778527019556e-16,
+          -0.5
+        ],
+        "max": [
+          0.5,
+          0.3799999952316284,
+          0.5
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/fantasy-town-kit/lantern.glb",
+    "sha256": "f270637e3083d6e84a30626ee05df2b09597a642985a7f5c3e4ab5bb1c7a8d55",
+    "bytes": 14984,
+    "meshes": 1,
+    "materials": 1,
+    "images": [
+      "Textures/colormap.png"
+    ],
+    "primitives": [
+      {
+        "vertices": 256,
+        "triangles": 158,
+        "min": [
+          -0.10822424292564392,
+          0.0,
+          -0.11215999722480774
+        ],
+        "max": [
+          0.10822424292564392,
+          1.555999994277954,
+          0.11215999722480774
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/fantasy-town-kit/prepared/cart.glb",
+    "sha256": "10e47a39f108a543dd5e1fa4d65871bfdfe097c59725ea7fc72a30ec846430d3",
+    "bytes": 64112,
+    "meshes": 3,
+    "materials": 1,
+    "images": [
+      "embedded"
+    ],
+    "primitives": [
+      {
+        "vertices": 352,
+        "triangles": 224,
+        "min": [
+          -0.32499998807907104,
+          6.99351694109329e-16,
+          -0.6449999809265137
+        ],
+        "max": [
+          0.32499998807907104,
+          0.5355013608932495,
+          0.6949999928474426
+        ]
+      },
+      {
+        "vertices": 294,
+        "triangles": 192,
+        "min": [
+          -0.12151220440864563,
+          0.0,
+          0.0
+        ],
+        "max": [
+          0.0,
+          0.46776020526885986,
+          0.46776020526885986
+        ]
+      },
+      {
+        "vertices": 294,
+        "triangles": 192,
+        "min": [
+          -0.12151220440864563,
+          0.0,
+          0.0
+        ],
+        "max": [
+          0.0,
+          0.46776020526885986,
+          0.46776020526885986
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/fantasy-town-kit/prepared/fence-broken.glb",
+    "sha256": "a271c4b06532bd806e225e37352c24fdfb0c937a8b9eb451d184bd83e8a2318a",
+    "bytes": 23160,
+    "meshes": 1,
+    "materials": 1,
+    "images": [
+      "embedded"
+    ],
+    "primitives": [
+      {
+        "vertices": 206,
+        "triangles": 124,
+        "min": [
+          0.24526816606521606,
+          -1.804778527019556e-16,
+          -0.5
+        ],
+        "max": [
+          0.5,
+          0.3799999952316284,
+          0.5
+        ]
+      }
+    ]
+  },
+  {
+    "file": "godot/assets/external/kenney/fantasy-town-kit/prepared/lantern.glb",
+    "sha256": "4e4efcbc3307d7947305ae86123bd0fcf6de064adc949bd73316388cf4f50229",
+    "bytes": 26184,
+    "meshes": 1,
+    "materials": 1,
+    "images": [
+      "embedded"
+    ],
+    "primitives": [
+      {
+        "vertices": 256,
+        "triangles": 158,
+        "min": [
+          -0.10822424292564392,
+          0.0,
+          -0.11215999722480774
+        ],
+        "max": [
+          0.10822424292564392,
+          1.555999994277954,
+          0.11215999722480774
+        ]
+      }
+    ]
+  }
+]
