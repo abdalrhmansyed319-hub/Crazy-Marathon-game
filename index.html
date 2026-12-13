@@ -55,6 +55,10 @@
   .shot b{color:var(--ink);font-weight:600}
   .shot:hover{background:#1b232e}
 
+  #errBar{margin:8px 14px 0;padding:10px 12px;border-radius:8px;background:#2a1216;border:1px solid #b03a48;
+    color:#ffd9dd;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:38vh;overflow:auto}
+  #errBar b{color:#ff8f9c}
+  #errBar .hintline{color:#e9b6bd;font-size:12px}
   #diagPanel{position:fixed;inset:auto 18px 18px auto;width:min(560px,90vw);max-height:60vh;overflow:auto;
     background:#0f1620;border:1px solid #37475b;border-radius:12px;box-shadow:0 24px 60px #000a;
     padding:14px 16px;display:none;z-index:50}
@@ -104,6 +108,7 @@
       <button class="ghost" id="diagBtn">Diagnostics <span class="badge ok" id="diagBadge">0</span></button>
       <span class="status" id="status">booting…</span>
     </div>
+    <div id="errBar" hidden></div>
   </section>
 
   <aside id="side">
@@ -269,7 +274,7 @@ function diagError(where, err) {
   const rec = { where, msg, stack: (err && err.stack) ? String(err.stack).slice(0, 700) : '' };
   diagnostics.errors.push(rec);
   if (diagnostics.errors.length > 40) diagnostics.errors.shift();
-  if (window.__showDiagPanel) window.__showDiagPanel();
+  if (window.__fatal) window.__fatal(where, msg, rec.stack);
   return rec;
 }
 function diagWarn(where, msg) {
@@ -2164,11 +2169,24 @@ function buildRenderer(container, w, h) {
   canvas.style.display = 'block';
   container.appendChild(canvas);
 
+  /* Surface context problems instead of silently going black. */
+  canvas.addEventListener('webglcontextlost', function (ev) {
+    ev.preventDefault();
+    diagError('webgl.contextlost', new Error('WebGL context lost — reload the page. If it repeats, disable hardware acceleration or close other GPU tabs.'));
+  }, false);
+  canvas.addEventListener('webglcontextcreationerror', function (ev) {
+    diagError('webgl.createfail', new Error('WebGL could not be created: ' + (ev.statusMessage || 'no driver message')));
+  }, false);
+
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false });
   } catch (e) {
-    diagError('renderer.create', e);
+    diagError('renderer.create', new Error('WebGLRenderer failed: ' + ((e && e.message) || e)));
+    return null;
+  }
+  if (!renderer.getContext()) {
+    diagError('renderer.nocontext', new Error('No WebGL context (GPU blocked or driver out of date).'));
     return null;
   }
   renderer.setPixelRatio(1);
@@ -2428,6 +2446,11 @@ function refreshDiagBadge() {
 }
 
 function bootApp(container) {
+  try { bootAppInner(container); }
+  catch (e) { diagError('boot', new Error(((e && e.message) || String(e)) + ' @ ' + String(((e && e.stack) || '').split('\n')[1] || '').trim())); }
+}
+
+function bootAppInner(container) {
   if (!window.THREE) { diagError('boot', new Error('THREE bundle missing (vendor/lib.bundle.js)')); return; }
   diagnostics.libs.three = String(THREE.REVISION);
   diagnostics.libs.muxer = window.LIB_INFO ? String(window.LIB_INFO.muxer) : 'n/a';
@@ -2442,7 +2465,9 @@ function bootApp(container) {
 
   applyEnvironment(App.renderer, App.scene);
 
-  const post = buildPost(App.renderer, App.scene, App.camera);
+  let post = null;
+  try { post = buildPost(App.renderer, App.scene, App.camera); }
+  catch (e) { diagWarn('post', 'disabled after error: ' + ((e && e.message) || e)); post = null; }
   if (post) {
     App.composer = post.composer; App.bloom = post.bloom;
     App.renderPass = post.renderPass; App.outPass = post.outPass; App.vigPass = post.vigPass;
@@ -2454,7 +2479,8 @@ function bootApp(container) {
   }
 
   bindUI();
-  renderAt(HERO_FRAME.t);
+  try { renderAt(HERO_FRAME.t); }
+  catch (e) { diagError('firstFrame', new Error(((e && e.message) || e) + ' — check Diagnostics for the full stack')); return; }
   diagnostics.booted = true;
   window.__BOOT_OK__ = true;
   App.ready = true;
@@ -2586,6 +2612,20 @@ window.__bootApp = bootApp;
 /* Boot + panel wiring. Kept out of the film logic so errors are catchable. */
 (function(){
   function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  window.__fatal = function(where, msg, stack){
+    try{
+      var bar=document.getElementById('errBar');
+      if(bar){
+        bar.hidden=false;
+        var txt='<b>'+esc(where)+'</b> — '+esc(msg||'unknown error')+
+                '<div class="hintline">The film stopped. Details are in Diagnostics. Send this line back and it gets fixed.</div>';
+        if(stack){ txt+='<div class="hintline">'+esc(String(stack).split('\n').slice(0,3).join(' | '))+'</div>'; }
+        bar.innerHTML=txt;
+      }
+      var st=document.getElementById('status');
+      if(st){ st.textContent='stopped — '+String(where); st.className='status bad'; }
+    }catch(e){}
+  };
   window.__showDiagPanel = function(){
     var p=document.getElementById('diagPanel'); if(!p) return;
     var b=document.getElementById('diagBody');
@@ -2641,16 +2681,31 @@ window.__bootApp = bootApp;
     if(s){ s.textContent='WebGL2 unavailable — film paused'; s.className='status bad'; }
   }
 
+  var __stage='startup', __t0=0;
+  window.__markStage=function(n){ __stage=n; __t0=(window.performance&&performance.now)?performance.now():Date.now(); };
   window.addEventListener('DOMContentLoaded', function(){
     try{
+      window.__markStage('ui');
       fillStatic();
+      /* Watchdog: if boot never reports ready, say WHICH stage hung instead of
+         leaving a black canvas. Shader compilation on weak GPUs can block the
+         main thread for many seconds; this is the honest fallback. */
+      setTimeout(function(){
+        if(!(window.diagnostics && window.diagnostics.booted) && window.__fatal){
+          window.__fatal('boot timeout',
+            'Still at stage "'+__stage+'" after 25 s — the GPU likely stalled compiling shaders.',
+            'Reload once; if it repeats, untick Post or close other GPU-heavy tabs.');
+        }
+      }, 25000);
       if(!window.diagnostics || !window.diagnostics.features.webgl2){
         fallbackNoGL();
         if(window.__showDiagPanel) window.__showDiagPanel();
         return;
       }
       if(window.__bootApp){
+        window.__markStage('world build + shaders');
         window.__bootApp(document.getElementById('glHost'));
+        window.__markStage('first frame drawn');
       }else{
         fallbackNoGL();
       }
