@@ -165,8 +165,28 @@
   </div>
 </div>
 
-<!-- PINNED LIBRARY (offline build, see vendor/VENDOR-NOTES.md) -->
-<script src="vendor/lib.bundle.js"></script>
+<!-- PINNED LIBRARY (offline build, see vendor/VENDOR-NOTES.md).
+     The filename carries a content hash on purpose: a cached older bundle is what
+     used to pair a new index.html with an old THREE_ADDONS and kill the boot.
+     The loader below falls back to the un-hashed name if this file is absent. -->
+<script src="vendor/lib.bundle.eea70b3c6c.js"></script>
+<script>
+(function(){
+  /* Fallback: if the hashed bundle failed to load, try the legacy filename.
+     Runs before the film script, and the film itself is started on DOMContentLoaded. */
+  if (!window.THREE_ADDONS || !window.THREE_ADDONS.RoundedBoxGeometry) {
+    var alt = document.createElement('script');
+    alt.src = 'vendor/lib.bundle.js';
+    alt.onload = function(){
+      if (window.THREE_ADDONS && window.THREE_ADDONS.RoundedBoxGeometry) {
+        var d = window.diagnostics;
+        if (d) d.warnings.push({ where: 'lib', msg: 'hashed bundle missing — used legacy lib.bundle.js' });
+      }
+    };
+    document.head.appendChild(alt);
+  }
+})();
+</script>
 
 <script>
 "use strict";
@@ -572,8 +592,18 @@ function disposeTextures(list) {
 /* ------------------------------------------------------------ geometry ----- */
 /* Rounded voxel box: the film's default body form. */
 function rbox(w, h, d, r) {
-  const radius = Math.min(w, h, d, 0.5) * (r === undefined ? 0.14 : r);
-  return new THREE_ADDONS.RoundedBoxGeometry(w, h, d, 2, radius);
+  /* Fail-soft: if the vendored addon is missing (stale cached bundle), fall back
+     to a plain box. The film then still renders instead of dying at boot. */
+  const RB = window.THREE_ADDONS && window.THREE_ADDONS.RoundedBoxGeometry;
+  if (typeof RB === 'function') {
+    const radius = Math.min(w, h, d, 0.5) * (r === undefined ? 0.14 : r);
+    try { return new RB(w, h, d, 2, radius); } catch (e) { /* fall through */ }
+  }
+  if (!rbox._warned) {
+    rbox._warned = true;
+    if (window.diagWarn) diagWarn('lib', 'RoundedBoxGeometry unavailable — using plain boxes (stale vendor bundle? hard-reload the page)');
+  }
+  return new THREE.BoxGeometry(w, h, d);
 }
 
 /* ------------------------------------------------------------- materials --- */
@@ -2202,7 +2232,10 @@ function buildRenderer(container, w, h) {
 }
 
 function buildPost(renderer, scene, camera) {
-  if (!window.THREE_ADDONS) { diagWarn('post', 'addons missing'); return null; }
+  if (!window.THREE_ADDONS) { diagWarn('post', 'post addons missing — direct render'); return null; }
+  if (!THREE_ADDONS.EffectComposer || !THREE_ADDONS.RenderPass || !THREE_ADDONS.UnrealBloomPass || !THREE_ADDONS.ShaderPass) {
+    diagWarn('post', 'composer addons missing — direct render'); return null;
+  }
   const size = new THREE.Vector2(renderer.domElement.width, renderer.domElement.height);
   const composer = new THREE_ADDONS.EffectComposer(renderer);
   const renderPass = new THREE_ADDONS.RenderPass(scene, camera);
@@ -2220,8 +2253,13 @@ function buildPost(renderer, scene, camera) {
     smaa.enabled = true;
     composer.addPass(smaa);
   }
-  const out = new THREE_ADDONS.OutputPass();
-  composer.addPass(out);
+  let out = null;
+  if (THREE_ADDONS.OutputPass) {
+    out = new THREE_ADDONS.OutputPass();
+    composer.addPass(out);
+  } else {
+    diagWarn('post', 'OutputPass missing — tone mapping stays on the renderer');
+  }
   return { composer: composer, bloom: bloom, renderPass: renderPass, vigPass: vig, outPass: out, smaa: smaa };
 }
 
@@ -2256,7 +2294,7 @@ const FX_VIGNETTE = {
 /* Image-based lighting: a tiny procedural room baked into a PMREM cube.
    This is what makes the plastic read as plastic instead of flat colour. */
 function applyEnvironment(renderer, scene) {
-  if (!THREE_ADDONS.RoomEnvironment || !THREE.PMREMGenerator) { diagWarn('env', 'PMREM unavailable'); return; }
+  if (!THREE_ADDONS || !THREE_ADDONS.RoomEnvironment || !THREE.PMREMGenerator) { diagWarn('env', 'environment lighting unavailable (addon missing) — flat lighting used'); return; }
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
     pmrem.compileEquirectangularShader();
