@@ -553,23 +553,45 @@ function disposeTextures(list) {
   (list || TEX_REGISTRY).forEach(function (t) { try { t.dispose(); } catch (e) { } });
 }
 /* ============================================================================
-   CRAZY MARATHON — Section: CHARACTERS
-   Voxel language: flat-shaded boxes, pixel faces, floating limbs.
-   Stage 1 ships the full Hero Frame cast: Shades, Chief, Rookie, K9 and the
-   Victim, plus the emoji-cube crowd. Stage 2 adds their animation library.
+   CRAZY MARATHON — Section: CHARACTERS  (quality pass v2)
+   Two-layer face system:
+     LAYER 1  the 16x16 pixel grid — the authored brief spec, used as the
+              base skin tint + the exact colours for the extrusion parts.
+     LAYER 2  real 3D relief on top of it: brow wedges, a raised sunglasses
+              frame with inset tinted lenses and a specular highlight bar,
+              lips and individual teeth. This is what gives the reference
+              image its "carved" look instead of a flat decal.
+   Bodies use RoundedBoxGeometry so every silhouette catches light.
    ============================================================================ */
 
-/* Material cache keyed by color+texture so parts share GPU state. */
+/* ------------------------------------------------------------ geometry ----- */
+/* Rounded voxel box: the film's default body form. */
+function rbox(w, h, d, r) {
+  const radius = Math.min(w, h, d, 0.5) * (r === undefined ? 0.14 : r);
+  return new THREE_ADDONS.RoundedBoxGeometry(w, h, d, 2, radius);
+}
+
+/* ------------------------------------------------------------- materials --- */
 const MAT_CACHE = new Map();
 function matFor(key, hex, tex, opts) {
   opts = opts || {};
-  const id = key + '|' + hex + '|' + (tex ? tex.name : '-') + (opts.flat ? 'f' : '') +
-    (opts.basic ? 'b' : '') + (opts.emissive || '') + (opts.transparent ? 't' + opts.opacity : '');
+  const id = [key, hex, tex ? tex.name : '-', opts.basic ? 'b' : 'p', opts.emissive || '',
+    opts.transparent ? 't' + opts.opacity : '', opts.side || '', opts.metal ? 'm' + opts.metal : '',
+    opts.rough === undefined ? '' : 'r' + opts.rough].join('|');
   if (MAT_CACHE.has(id)) return MAT_CACHE.get(id);
   let m;
-  if (opts.basic) m = new THREE.MeshBasicMaterial({ color: hex, map: tex || null });
-  else m = new THREE.MeshLambertMaterial({ color: hex, map: tex || null });
-  if (opts.emissive) { m.emissive = new THREE.Color(opts.emissive); m.emissiveIntensity = opts.emissiveIntensity || 1; }
+  if (opts.basic) {
+    m = new THREE.MeshBasicMaterial({ color: hex, map: tex || null });
+  } else {
+    m = new THREE.MeshStandardMaterial({
+      color: hex,
+      map: tex || null,
+      roughness: opts.rough === undefined ? 0.62 : opts.rough,
+      metalness: opts.metal === undefined ? 0.0 : opts.metal,
+      envMapIntensity: opts.env === undefined ? 0.85 : opts.env
+    });
+    if (opts.emissive) { m.emissive = new THREE.Color(opts.emissive); m.emissiveIntensity = opts.emissiveIntensity === undefined ? 1 : opts.emissiveIntensity; }
+  }
   if (opts.transparent) { m.transparent = true; m.opacity = opts.opacity === undefined ? 1 : opts.opacity; }
   if (opts.side !== undefined) m.side = opts.side;
   if (opts.depthTest === false) m.depthTest = false;
@@ -579,8 +601,16 @@ function matFor(key, hex, tex, opts) {
   return m;
 }
 
-/* ---------------------------------------------------------------- FACE ----- */
-/* The exact 16x16 Shades face from the brief (section 4.1). */
+/* Shared physical presets so the whole cast reads as one material family. */
+const MAT = {
+  gloss: 0.24,   // sneakers, gloves, lips
+  satin: 0.52,   // emoji skin
+  matte: 0.78,   // cloth, brick
+  plastic: 0.38, // frames, caps
+  lens: 0.12     // sunglasses
+};
+
+/* ------------------------------------------------------------------ FACE ---- */
 const SHADES_FACE_ROWS = [
   '................',
   '..oooo....oooo..',
@@ -600,19 +630,12 @@ const SHADES_FACE_ROWS = [
   '................'
 ];
 const FACE_LEGEND = {
-  '.': '#FFD43B', // plain yellow
-  o: '#D9661A',   // brow
-  F: '#15151C',   // frame
-  L: '#3A3A4A',   // lens
-  g: '#FFFFFF',   // glint
-  t: '#F2EBD0',   // teeth
-  h: '#9A98A8',   // teeth line
-  l: '#E8922A'    // lip
+  '.': '#FFD43B', o: '#D9661A', F: '#15151C', L: '#3A3A4A',
+  g: '#FFFFFF', t: '#F2EBD0', h: '#9A98A8', l: '#E8922A'
 };
 const FACE_GLINT_CELL = { row: 6, col: 2 };
 
-/* A face is just a 16x16 char grid + a legend. */
-function buildFaceTexture(rows, legend, key, overrideGlint) {
+function buildFaceTexture(rows, legend, key, overlayGrid) {
   const S = 256, cell = 16;
   const c = makeCanvas(S, S);
   const ctx = c.getContext('2d');
@@ -627,7 +650,7 @@ function buildFaceTexture(rows, legend, key, overrideGlint) {
       ctx.fillRect(col * cell, r * cell, cell, cell);
     }
   }
-  if (overrideGlint) {
+  if (overlayGrid) {
     ctx.fillStyle = 'rgba(0,255,255,0.55)';
     for (let i = 0; i <= 16; i++) {
       ctx.fillRect(i * cell, 0, 1, S);
@@ -638,140 +661,157 @@ function buildFaceTexture(rows, legend, key, overrideGlint) {
   t.name = key;
   return t;
 }
+function buildShadesFaceTexture() { return buildFaceTexture(SHADES_FACE_ROWS, FACE_LEGEND, 'shadesFace'); }
+function buildShadesFaceGridTexture() { return buildFaceTexture(SHADES_FACE_ROWS, FACE_LEGEND, 'shadesFaceGrid', true); }
 
-function buildShadesFaceTexture() {
-  return buildFaceTexture(SHADES_FACE_ROWS, FACE_LEGEND, 'shadesFace');
-}
-function buildShadesFaceGridTexture() {
-  return buildFaceTexture(SHADES_FACE_ROWS, FACE_LEGEND, 'shadesFaceGrid', true);
+/* Base skin for the hero: faint voxel shading only. All face FEATURES come from
+   the 3D relief, so nothing doubles up. The 16x16 grid stays available via the
+   Face-grid toggle (spec compliance) and drives the brief's canonical colours. */
+function buildShadesSkinTexture() {
+  const c = makeCanvas(256, 256);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const base = hexToRgb(0xFFD43B);
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const r = mulberry32(hashString('ssk:' + x + ':' + y))();
+      const j = 1 + (r - 0.5) * 0.055;
+      ctx.fillStyle = rgbCss([clamp(base[0] * j, 0, 255), clamp(base[1] * j, 0, 255), clamp(base[2] * j, 0, 255)]);
+      ctx.fillRect(x * 16, y * 16, 16, 16);
+    }
+  }
+  const t = texFromCanvas(c);
+  t.name = 'shadesSkin';
+  return t;
 }
 
-/* --- Chief: blue, angry V brows, shouting mouth -------------------------- */
+/* Plain skin texture for the other five faces (no relief on them). */
 const CHIEF_FACE = [
-  '................',
-  '................',
-  '.BBB........BBB.',
-  '..BBB......BBB..',
-  '...BB......BB...',
-  '................',
-  '.WWWW......WWWW.',
-  '.WPPW......WPPW.',
-  '.WWWW......WWWW.',
-  '................',
-  '..MMMMMMMMMMMM..',
-  '..MMTTTTTTTTMM..',
-  '..MMMTRRRRTMMM..',
-  '...MMMMMMMMMM...',
-  '................',
-  '................'
+  '................', '................', '.BBB........BBB.', '..BBB......BBB..',
+  '...BB......BB...', '................', '.WWWW......WWWW.', '.WPPW......WPPW.',
+  '.WWWW......WWWW.', '................', '..MMMMMMMMMMMM..', '..MMTTTTTTTTMM..',
+  '..MMMTRRRRTMMM..', '...MMMMMMMMMM...', '................', '................'
 ];
-const CHIEF_LEGEND = {
-  '.': '#4C7FC4', B: '#101828', W: '#FFFFFF', P: '#101828',
-  M: '#1A2028', T: '#F2EBD0', R: '#C2453C'
-};
+const CHIEF_LEGEND = { '.': '#4C7FC4', B: '#101828', W: '#FFFFFF', P: '#101828', M: '#1A2028', T: '#F2EBD0', R: '#C2453C' };
 
-/* --- Rookie: lighter blue, worried brows, small mouth -------------------- */
 const ROOKIE_FACE = [
-  '................',
-  '................',
-  '...BB......BB...',
-  '..BBB......BBB..',
-  '................',
-  '.WWWW......WWWW.',
-  '.WPWW......WWPW.',
-  '.WWWW......WWWW.',
-  '.WWWW......WWWW.',
-  '................',
-  '...MMMMMMMMMM...',
-  '...MMDDDDDDMM...',
-  '....MMMMMMMM....',
-  '................',
-  '................',
-  '................'
+  '................', '................', '...BB......BB...', '..BBB......BBB..',
+  '................', '.WWWW......WWWW.', '.WPWW......WWPW.', '.WWWW......WWWW.',
+  '.WWWW......WWWW.', '................', '...MMMMMMMMMM...', '...MMDDDDDDMM...',
+  '....MMMMMMMM....', '................', '................', '................'
 ];
-const ROOKIE_LEGEND = {
-  '.': '#6C9EDC', B: '#101828', W: '#FFFFFF', P: '#101828', M: '#1A2028', D: '#8E3B36'
-};
+const ROOKIE_LEGEND = { '.': '#6C9EDC', B: '#101828', W: '#FFFFFF', P: '#101828', M: '#1A2028', D: '#8E3B36' };
 
-/* --- Victim: orange, huge shocked eyes, open mouth ----------------------- */
 const VICTIM_FACE = [
-  '................',
-  '................',
-  '................',
-  '..BBBB....BBBB..',
-  '.BWWWWB..BWWWWB.',
-  '.BWPWWB..BWWPWB.',
-  '.BWWWWB..BWWWWB.',
-  '.BBWWBB..BBWWBB.',
-  '................',
-  '...MMMMMMMMMM...',
-  '...MMMMMMMMMM...',
-  '...MMTTTTTTMM...',
-  '...MMMMMMMMMM...',
-  '................',
-  '................',
-  '................'
+  '................', '................', '................', '..BBBB....BBBB..',
+  '.BWWWWB..BWWWWB.', '.BWPWWB..BWWPWB.', '.BWWWWB..BWWWWB.', '.BBWWBB..BBWWBB.',
+  '................', '...MMMMMMMMMM...', '...MMMMMMMMMM...', '...MMTTTTTTMM...',
+  '...MMMMMMMMMM...', '................', '................', '................'
 ];
-const VICTIM_LEGEND = {
-  '.': '#F5A623', B: '#7A3A10', W: '#FFFFFF', P: '#1A1A1A', M: '#5E1F16', T: '#F2EBD0'
-};
+const VICTIM_LEGEND = { '.': '#F5A623', B: '#7A3A10', W: '#FFFFFF', P: '#1A1A1A', M: '#5E1F16', T: '#F2EBD0' };
 
-/* --- K9: brown dog, cream muzzle, black nose ---------------------------- */
 const K9_FACE = [
-  '................',
-  '................',
-  '................',
-  '................',
-  '..PP......PP....',
-  '..PP......PP....',
-  '.WWWW....WWWW...',
-  '.WPWW....WWPW...',
-  '.CCCCCCCCCCCC...',
-  '....CCNNCC......',
-  '....CCNNCC......',
-  '....CCCCCC.RR...',
-  '.....CCCC..RR...',
-  '................',
-  '................',
-  '................'
+  '................', '................', '................', '................',
+  '..PP......PP....', '..PP......PP....', '.WWWW....WWWW...', '.WPWW....WWPW...',
+  '.CCCCCCCCCCCC...', '....CCNNCC......', '....CCNNCC......', '....CCCCCC.RR...',
+  '.....CCCC..RR...', '................', '................', '................'
 ];
-const K9_LEGEND = {
-  '.': '#9A6236', P: '#3A2418', W: '#FFFFFF', C: '#F2E3C2', N: '#141414', R: '#E8697A'
+const K9_LEGEND = { '.': '#9A6236', P: '#3A2418', W: '#FFFFFF', C: '#F2E3C2', N: '#141414', R: '#E8697A' };
+
+const HEART_FACE = [
+  '................', '................', '..RR......RR....', '.RRRR....RRRR...',
+  '.RRRR....RRRR...', '..RR......RR....', '................', '................',
+  '................', '................', '...MMMMMMMMMM...', '...MMMMMMMMMM...',
+  '....MMMMMMMM....', '................', '................', '................'
+];
+const LAUGH_FACE = [
+  '................', '................', '.BBBB......BBBB.', '.BWWB......BWWB.',
+  '.BBBB......BBBB.', '................', '................', '..MMMMMMMMMMMM..',
+  '..MMTTTTTTTTMM..', '..MMMMMMMMMMMM..', '...MMMMMMMMMM...', '................',
+  '..BB..........BB', '................', '................', '................'
+];
+const GHOST_FACE = [
+  '................', '................', '................', '................',
+  '..BB......BB....', '..BB......BB....', '..BB......BB....', '..BB......BB....',
+  '................', '...MMMMMMMMMM...', '...MMMMMMMMMM...', '....MMMMMMMM....',
+  '................', '................', '................', '................'
+];
+const POOP_FACE = [
+  '................', '................', '................', '................',
+  '..BB......BB....', '..BBB....BBB....', '..BB......BB....', '................',
+  '................', '...MMM..MMM.....', '....MMMMMM......', '................',
+  '................', '................', '................', '................'
+];
+const PIZZA_FACE = [
+  '................', '................', '................', '..BB......BB....',
+  '..BB......BB....', '................', '................', '...MMMMMMMMMM...',
+  '...MMTTTTTTMM...', '...MMMMMMMMMM...', '....MMMMMMMM....', '................',
+  '................', '................', '................', '................'
+];
+const EMOJI_FACES = {
+  heart: { rows: HEART_FACE, legend: { '.': '#FFD43B', R: '#FF3B5C', M: '#8B2E1F' } },
+  laugh: { rows: LAUGH_FACE, legend: { '.': '#FFD43B', B: '#1A1A1A', W: '#FFFFFF', M: '#8B2E1F', T: '#FFFFFF' } },
+  ghost: { rows: GHOST_FACE, legend: { '.': '#F4F4F4', B: '#1A1A1A', M: '#1A1A1A' } },
+  poop: { rows: POOP_FACE, legend: { '.': '#8A5A2B', B: '#1A1A1A', M: '#5B3A1A' } },
+  pizza: { rows: PIZZA_FACE, legend: { '.': '#F2C14E', B: '#1A1A1A', M: '#8B2E1F', T: '#FFF6D8' } }
 };
 
-/* ------------------------------------------------------------------------- */
-/* Cuboid head helper: front (+Z) gets the face, the rest the skin texture.   */
-/* ------------------------------------------------------------------------- */
-function headCube(size, faceTex, skinHex, skinTex) {
-  const g = new THREE.BoxGeometry(size, size, size);
-  const side = matFor('skin' + skinHex, skinHex, skinTex);
-  const face = matFor('face' + faceTex.name, 0xFFFFFF, faceTex);
-  const mats = [side, side, side, side, face, side];
-  const m = new THREE.Mesh(g, mats);
+/* -------------------------------------------------- shared voxel helpers --- */
+/* A grid cell (row, col) -> local X/Y on a face of the given size. */
+function cellToLocal(row, col, size, pad) {
+  const p = pad === undefined ? 0.055 : pad;   // keep relief inside the silhouette
+  const span = size * (1 - p * 2);
+  return {
+    x: ((col + 0.5) / 16 - 0.5) * span,
+    y: (0.5 - (row + 0.5) / 16) * span,
+    w: span / 16,
+    h: span / 16
+  };
+}
+
+/* Rounded-head cube whose front face carries the pixel grid. */
+function headCube(size, faceTex, skinHex, skinTex, opts) {
+  opts = opts || {};
+  const geo = opts.round === false ? new THREE.BoxGeometry(size, size, size) : rbox(size, size, size, 0.09);
+  const side = matFor('skin' + skinHex, skinHex, skinTex, { rough: opts.rough === undefined ? MAT.satin : opts.rough });
+  const face = matFor('face' + faceTex.name, 0xFFFFFF, faceTex, { rough: MAT.satin });
+  const mats = [side, side, side, side, face, side];   // +Z face = index 4
+  const m = new THREE.Mesh(geo, mats);
   m.castShadow = true;
+  m.receiveShadow = true;
   return m;
 }
 
 /* ------------------------------------------------------------------------- */
-/* SHADES                                                                    */
+/* SHADES — the hero. Head 1.6u (16 voxels), full 3D face relief.             */
 /* ------------------------------------------------------------------------- */
 function buildShades(opts) {
   opts = opts || {};
   const g = new THREE.Group();
   g.name = 'Shades';
   const faceTex = opts.faceTex || buildShadesFaceTexture();
+  const skinFaceTex = opts.skinFaceTex || buildShadesSkinTexture();
   const sideTex = buildVoxelSideTexture(PAL.shadesYellow, 0xE8B92E, 'shadesSide');
   const HEAD = 1.6;
-  const head = headCube(HEAD, faceTex, 0xFFFFFF, sideTex);
+
+  /* base skin on every axis; the front face gets the same clean skin because the
+     3D relief supplies the brow / glasses / lips / teeth */
+  const head = headCube(HEAD, skinFaceTex, 0xFFFFFF, sideTex, { rough: MAT.satin });
   head.position.y = 2.35;
   head.name = 'shadesHead';
   g.add(head);
 
-  /* gloves + cuff rings */
-  const gloveGeo = new THREE.BoxGeometry(0.62, 0.58, 0.58);
-  const cuffGeo = new THREE.BoxGeometry(0.20, 0.52, 0.52);
-  const gloveMat = matFor('glove', PAL.glove, null);
-  const cuffMat = matFor('cuff', PAL.cuff, null);
+  /* ---------- LAYER 2: 3D face relief ---------- */
+  const relief = buildShadesRelief(HEAD);
+  relief.position.set(0, 2.35, 0);
+  relief.name = 'shadesRelief';
+  g.add(relief);
+
+  /* gloves: rounded, with a cuff ring behind them */
+  const gloveGeo = rbox(0.62, 0.58, 0.58, 0.22);
+  const cuffGeo = rbox(0.20, 0.52, 0.52, 0.25);
+  const gloveMat = matFor('glove', PAL.glove, null, { rough: MAT.gloss });
+  const cuffMat = matFor('cuff', PAL.cuff, null, { rough: MAT.plastic, metal: 0.15 });
   [-1, 1].forEach(function (s) {
     const hand = new THREE.Mesh(gloveGeo, gloveMat);
     hand.position.set(s * 1.16, 2.06, 0.02);
@@ -785,12 +825,12 @@ function buildShades(opts) {
   });
 
   /* legs + sneakers: lavender upper, white sole block */
-  const legGeo = new THREE.BoxGeometry(0.42, 0.62, 0.42);
-  const legMat = matFor('legShades', 0x8E7BC0, null);
-  const soleGeo = new THREE.BoxGeometry(0.78, 0.30, 1.05);
-  const soleMat = matFor('sole', 0xF4F1E6, null);
-  const upperGeo = new THREE.BoxGeometry(0.62, 0.34, 0.72);
-  const upperMat = matFor('shoeUpper', 0x8E7BC0, null);
+  const legGeo = rbox(0.42, 0.62, 0.42, 0.20);
+  const legMat = matFor('legShades', 0x8E7BC0, null, { rough: MAT.satin });
+  const soleGeo = rbox(0.78, 0.30, 1.05, 0.30);
+  const soleMat = matFor('sole', 0xF4F1E6, null, { rough: MAT.gloss });
+  const upperGeo = rbox(0.62, 0.34, 0.72, 0.24);
+  const upperMat = matFor('shoeUpper', 0x8E7BC0, null, { rough: MAT.satin });
   [-1, 1].forEach(function (s) {
     const leg = new THREE.Mesh(legGeo, legMat);
     leg.position.set(s * 0.40, 0.86, 0.02);
@@ -800,7 +840,7 @@ function buildShades(opts) {
     const sole = new THREE.Mesh(soleGeo, soleMat);
     sole.position.set(s * 0.40, 0.15, 0.10);
     sole.castShadow = true;
-    sole.name = 'shadesShoe' + (s > 0 ? 'R' : 'L');   // the named "shoe" is the sole block
+    sole.name = 'shadesShoe' + (s > 0 ? 'R' : 'L');
     g.add(sole);
     const up = new THREE.Mesh(upperGeo, upperMat);
     up.position.set(s * 0.40, 0.40, 0.06);
@@ -809,14 +849,125 @@ function buildShades(opts) {
     g.add(up);
   });
 
-  const glint = buildGlint(0.46);
-  const glintX = ((FACE_GLINT_CELL.col + 0.5) / 16 - 0.5) * HEAD;
-  const glintY = (0.5 - (FACE_GLINT_CELL.row + 0.5) / 16) * HEAD;
-  glint.position.set(-glintX, 2.35 + glintY, HEAD / 2 + 0.05);
+  /* glint billboard, pinned to the left lens */
+  const glint = buildGlint(0.13);
+  const c = cellToLocal(FACE_GLINT_CELL.row, FACE_GLINT_CELL.col, HEAD);
+  glint.position.set(-c.x, 2.35 + c.y, HEAD / 2 + 0.075);
   glint.name = 'shadesGlint';
   g.add(glint);
 
-  g.userData = { kind: 'shades', head: head, glint: glint, faceTex: faceTex, height: 3.2 };
+  g.userData = { kind: 'shades', head: head, relief: relief, glint: glint, faceTex: faceTex, skinFaceTex: skinFaceTex, height: 3.2 };
+  return g;
+}
+
+/* The extruded face: brow wedges, glasses frame + lenses, lips, teeth. */
+function buildShadesRelief(size) {
+  const g = new THREE.Group();
+  const zf = size / 2 + 0.004;                     // just proud of the skin
+  const depthOf = function (d) { return zf + d; };
+
+  /* --- frame: a rectangular ring built from 4 rounded bars --------------- */
+  const frameMat = matFor('reliefFrame', 0x101017, null, { rough: MAT.plastic, metal: 0.22, env: 0.95 });
+  const lensMat = matFor('reliefLens', 0x3C3C4E, null, { rough: MAT.lens, metal: 0.62, env: 1.9 });
+  const glintMat = matFor('reliefGlint', 0xFFFFFF, null, { rough: 0.1, metal: 0.0, env: 2.0, basic: false });
+
+  /* the glasses band covers grid rows 4..8 across the full width */
+  const top = cellToLocal(4, 8, size);
+  const bot = cellToLocal(8, 8, size);
+  const bandTop = top.y + top.h / 2;
+  const bandBot = bot.y - bot.h / 2;
+  const bandH = bandTop - bandBot;
+  const bandW = size * 0.90;
+  const bandY = (bandTop + bandBot) / 2;
+  const barT = size * 0.030;
+
+  /* outer frame ring (4 bars) */
+  const ringZ = depthOf(0.030);
+  const ring = new THREE.Group();
+  ring.position.set(0, bandY, ringZ);
+  const mkBar = function (w, h, x, y) {
+    const b = new THREE.Mesh(rbox(w, h, 0.055, 0.30), frameMat);
+    b.position.set(x, y, 0);
+    b.castShadow = false;
+    return b;
+  };
+  ring.add(mkBar(bandW, barT, 0, bandH / 2 - barT / 2));          // top rail
+  ring.add(mkBar(bandW, barT, 0, -bandH / 2 + barT / 2));         // bottom rail
+  g.add(ring);
+
+  /* two lenses, inset behind the frame, with a specular highlight bar */
+  const lensGap = size * 0.055;             // bridge between the lenses
+  const lensW = (bandW - barT * 2 - lensGap * 2) / 2;
+  const lensH = bandH - barT * 2;
+  [-1, 1].forEach(function (s) {
+    const lx = s * (lensW / 2 + lensGap / 2 + barT / 2);
+    const lens = new THREE.Mesh(rbox(lensW, lensH, 0.05, 0.18), lensMat);
+    lens.position.set(lx, bandY, depthOf(0.014));
+    lens.castShadow = false;
+    g.add(lens);
+    /* one crisp diagonal highlight per lens — this is what sells "glass" */
+    const hl = new THREE.Mesh(new THREE.PlaneGeometry(lensW * 0.30, lensH * 0.16), glintMat);
+    hl.position.set(lx - lensW * 0.16, bandY + lensH * 0.18, depthOf(0.052));
+    hl.rotation.z = 0.34;
+    g.add(hl);
+    /* mirrored second sliver, smaller */
+    const hl2 = new THREE.Mesh(new THREE.PlaneGeometry(lensW * 0.16, lensH * 0.09), glintMat);
+    hl2.position.set(lx + lensW * 0.18, bandY - lensH * 0.22, depthOf(0.052));
+    hl2.rotation.z = 0.34;
+    g.add(hl2);
+  });
+  /* bridge over the nose */
+  const bridge = new THREE.Mesh(rbox(lensGap * 2.2, bandH * 0.98, 0.05, 0.3), frameMat);
+  bridge.position.set(0, bandY, depthOf(0.030));
+  g.add(bridge);
+
+  /* --- brows: two chamfered wedges, angled inward, sitting on rows 1-2 -- */
+  const browMat = matFor('reliefBrow', 0xE8781E, null, { rough: MAT.satin, env: 0.55 });
+  const rowBrow = cellToLocal(1, 0, size);
+  [-1, 1].forEach(function (s) {
+    const bw = size * 0.255, bh = size * 0.062;
+    const brow = new THREE.Mesh(rbox(bw, bh, 0.045, 0.35), browMat);
+    brow.position.set(s * size * 0.235, rowBrow.y - rowBrow.h * 0.55, depthOf(0.024));
+    brow.rotation.z = s * -0.20;            // angled down toward the nose = determined
+    brow.castShadow = false;
+    g.add(brow);
+  });
+
+  /* --- mouth: a wide open grin -------------------------------------------
+     Reference read: dark cavity, a white teeth band along the TOP of the
+     cavity, and only a hairline lip below. Depth order (deep -> shallow):
+     cavity 0.004 < lip 0.020 < teeth 0.034. Nothing covers the teeth. */
+  const cavityMat = matFor('reliefCavity', 0x2B1712, null, { rough: 0.86, env: 0.25 });
+  const lipMat = matFor('reliefLip', 0xE8922A, null, { rough: MAT.gloss });
+  const toothMat = matFor('reliefTooth', 0xFBF7EA, null, { rough: 0.26, env: 0.7 });
+  const gapMat = matFor('reliefGap', 0x8E8C9C, null, { rough: 0.6 });
+
+  const rowLip = cellToLocal(11, 8, size);
+  const mouthW = size * 0.60, mouthH = size * 0.185;
+  const mouthY = rowLip.y + rowLip.h * 0.30;
+
+  const cavity = new THREE.Mesh(rbox(mouthW, mouthH, 0.026, 0.16), cavityMat);
+  cavity.position.set(0, mouthY, depthOf(0.004));
+  g.add(cavity);
+
+  /* teeth: band pinned to the cavity's TOP edge, protruding past everything */
+  const teethH = mouthH * 0.52, teethW = mouthW * 0.90;
+  const teethY = mouthY + mouthH * 0.5 - teethH * 0.5;
+  const plate = new THREE.Mesh(rbox(teethW, teethH, 0.034, 0.16), toothMat);
+  plate.position.set(0, teethY, depthOf(0.030));
+  g.add(plate);
+  [-0.36, 0, 0.36].forEach(function (k) {
+    const groove = new THREE.Mesh(rbox(size * 0.0135, teethH * 0.82, 0.024, 0.2), gapMat);
+    groove.position.set(k * teethW * 0.5, teethY, depthOf(0.046));
+    g.add(groove);
+  });
+
+  /* one hairline lower lip, flush with the cavity's bottom edge */
+  const lowerLip = new THREE.Mesh(rbox(mouthW * 0.94, size * 0.030, 0.030, 0.42), lipMat);
+  lowerLip.position.set(0, mouthY - mouthH * 0.5 + size * 0.004, depthOf(0.018));
+  g.add(lowerLip);
+
+  g.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
   return g;
 }
 
@@ -824,107 +975,24 @@ function buildShades(opts) {
 function buildGlint(size) {
   const g = new THREE.Group();
   const barMat = new THREE.MeshBasicMaterial({
-    color: 0xFFFFFF, transparent: true, opacity: 0.96,
+    color: 0xFFFFFF, transparent: true, opacity: 0.72,
     depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending
   });
-  const h = new THREE.Mesh(new THREE.BoxGeometry(size, size * 0.14, 0.02), barMat);
-  const v = new THREE.Mesh(new THREE.BoxGeometry(size * 0.14, size, 0.02), barMat);
-  const d = new THREE.Mesh(new THREE.BoxGeometry(size * 0.5, size * 0.5, 0.02), barMat);
+  /* A quad billboard: one hairline cross + a small diamond core. The old
+     3-bar star read as a paper snowflake at hero distance. */
+  const h = new THREE.Mesh(new THREE.PlaneGeometry(size * 1.05, size * 0.055), barMat);
+  const v = new THREE.Mesh(new THREE.PlaneGeometry(size * 0.055, size * 1.05), barMat);
+  const d = new THREE.Mesh(new THREE.PlaneGeometry(size * 0.26, size * 0.26), barMat);
+  const core = new THREE.Mesh(new THREE.PlaneGeometry(size * 0.34, size * 0.34), barMat);
   d.rotation.z = Math.PI / 4;
-  g.add(h, v, d);
+  g.add(h, v, d, core);
   g.renderOrder = 999;
   return g;
 }
 
 /* ------------------------------------------------------------------------- */
-/* POLICE (Chief + Rookie): cap, navy torso, badge, belt, boots.              */
+/* POLICE — Chief + Rookie: rounded uniform, cap with brim and badge.         */
 /* ------------------------------------------------------------------------- */
-function buildCop(opts) {
-  const g = new THREE.Group();
-  const isChief = opts.role === 'chief';
-  const headSize = isChief ? 1.52 : 1.22;
-  const faceRows = isChief ? CHIEF_FACE : ROOKIE_FACE;
-  const legend = isChief ? CHIEF_LEGEND : ROOKIE_LEGEND;
-  const skin = isChief ? 0x4C7FC4 : 0x6C9EDC;
-  const faceTex = buildFaceTexture(faceRows, legend, isChief ? 'chiefFace' : 'rookieFace');
-  const skinTex = buildVoxelSideTexture(skin, 0x33578C, isChief ? 'chiefSkin' : 'rookieSkin');
-
-  const headY = isChief ? 2.62 : 2.42;
-  const head = headCube(headSize, faceTex, 0xFFFFFF, skinTex);
-  head.position.y = headY;
-  head.name = 'copHead';
-  g.add(head);
-
-  /* cap: navy dome + brim + gold badge */
-  const capMat = matFor('cap', 0x1B2A45, null);
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(headSize * 1.02, headSize * 0.30, headSize * 1.02), capMat);
-  cap.position.set(0, headY + headSize * 0.62, 0);
-  cap.castShadow = true;
-  g.add(cap);
-  const brim = new THREE.Mesh(new THREE.BoxGeometry(headSize * 1.04, headSize * 0.09, headSize * 0.44), capMat);
-  brim.position.set(0, headY + headSize * 0.44, headSize * 0.56);
-  brim.castShadow = true;
-  g.add(brim);
-  const badgeTex = buildBadgeTexture();
-  const badge = new THREE.Mesh(new THREE.PlaneGeometry(headSize * 0.26, headSize * 0.26),
-    matFor('badge', 0xFFFFFF, badgeTex, { basic: true }));
-  badge.position.set(0, headY + headSize * 0.64, headSize * 0.53);
-  g.add(badge);
-
-  /* torso + belt + badge on chest */
-  const torsoW = isChief ? 1.28 : 1.02, torsoH = isChief ? 1.15 : 0.95, torsoD = isChief ? 0.86 : 0.72;
-  const torsoMat = matFor('torso', 0x24365A, null);
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(torsoW, torsoH, torsoD), torsoMat);
-  torso.position.y = headY - headSize / 2 - torsoH / 2 - 0.06;
-  torso.castShadow = true;
-  torso.name = 'copTorso';
-  g.add(torso);
-  const beltMat = matFor('belt', 0x14171E, null);
-  const belt = new THREE.Mesh(new THREE.BoxGeometry(torsoW * 1.03, 0.14, torsoD * 1.03), beltMat);
-  belt.position.y = torso.position.y - torsoH / 2 + 0.10;
-  g.add(belt);
-  const chestBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28), matFor('badge', 0xFFFFFF, badgeTex, { basic: true }));
-  chestBadge.position.set(-torsoW * 0.22, torso.position.y + torsoH * 0.12, torsoD / 2 + 0.02);
-  g.add(chestBadge);
-
-  /* arms: navy sleeve + cream glove */
-  const armGeo = new THREE.BoxGeometry(0.30, isChief ? 0.92 : 0.76, 0.30);
-  const gloveGeo = new THREE.BoxGeometry(isChief ? 0.42 : 0.34, isChief ? 0.40 : 0.32, isChief ? 0.40 : 0.32);
-  const gloveMat = matFor('gloveCop', 0xEDE6C6, null);
-  [-1, 1].forEach(function (s) {
-    const arm = new THREE.Mesh(armGeo, torsoMat);
-    arm.position.set(s * (torsoW / 2 + 0.20), torso.position.y + 0.06, 0);
-    arm.castShadow = true;
-    arm.name = 'copArm' + (s > 0 ? 'R' : 'L');
-    g.add(arm);
-    const hand = new THREE.Mesh(gloveGeo, gloveMat);
-    hand.position.set(s * (torsoW / 2 + 0.20), torso.position.y - armGeo.parameters.height / 2 - 0.02, 0);
-    hand.castShadow = true;
-    hand.name = 'copHand' + (s > 0 ? 'R' : 'L');
-    g.add(hand);
-  });
-
-  /* legs + boots */
-  const legH = isChief ? 0.86 : 0.72;
-  const legGeo = new THREE.BoxGeometry(0.34, legH, 0.34);
-  const bootMat = matFor('boot', 0x191C24, null);
-  [-1, 1].forEach(function (s) {
-    const leg = new THREE.Mesh(legGeo, torsoMat);
-    leg.position.set(s * 0.26, torso.position.y - torsoH / 2 - legH / 2 - 0.02, 0);
-    leg.castShadow = true;
-    g.add(leg);
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.26, 0.62), bootMat);
-    boot.position.set(s * 0.26, 0.13, 0.10);
-    boot.castShadow = true;
-    g.add(boot);
-  });
-
-  g.name = isChief ? 'Chief' : 'Rookie';
-  g.userData = { kind: 'cop', role: opts.role, head: head, faceTex: faceTex, torso: torso };
-  return g;
-}
-
-/* Gold police badge as a tiny pixel pictogram (star + ring), never lettering. */
 function buildBadgeTexture() {
   const S = 64;
   const c = makeCanvas(S, S);
@@ -932,7 +1000,6 @@ function buildBadgeTexture() {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, S, S);
   ctx.fillStyle = '#E8B44A';
-  // five-point pixel star
   const cx = 32, cy = 30, r = 22, ir = 9;
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
@@ -950,43 +1017,136 @@ function buildBadgeTexture() {
   return t;
 }
 
+function buildCop(opts) {
+  const g = new THREE.Group();
+  const isChief = opts.role === 'chief';
+  const headSize = isChief ? 1.52 : 1.22;
+  const faceRows = isChief ? CHIEF_FACE : ROOKIE_FACE;
+  const legend = isChief ? CHIEF_LEGEND : ROOKIE_LEGEND;
+  const skin = isChief ? 0x4C7FC4 : 0x6C9EDC;
+  const faceTex = buildFaceTexture(faceRows, legend, isChief ? 'chiefFace' : 'rookieFace');
+  const skinTex = buildVoxelSideTexture(skin, 0x33578C, isChief ? 'chiefSkin' : 'rookieSkin');
+
+  const headY = isChief ? 2.62 : 2.42;
+  const head = headCube(headSize, faceTex, 0xFFFFFF, skinTex, { rough: MAT.satin });
+  head.position.y = headY;
+  head.name = 'copHead';
+  g.add(head);
+
+  /* cap: crown + brim + gold badge */
+  const capMat = matFor('cap', 0x1B2A45, null, { rough: MAT.plastic, env: 1.0 });
+  const cap = new THREE.Mesh(rbox(headSize * 1.04, headSize * 0.32, headSize * 1.04, 0.18), capMat);
+  cap.position.set(0, headY + headSize * 0.60, -0.01);
+  cap.castShadow = true;
+  g.add(cap);
+  const brim = new THREE.Mesh(rbox(headSize * 1.06, headSize * 0.10, headSize * 0.46, 0.28), capMat);
+  brim.position.set(0, headY + headSize * 0.42, headSize * 0.54);
+  brim.castShadow = true;
+  g.add(brim);
+  const badgeTex = buildBadgeTexture();
+  const badgeMat = matFor('badge', 0xFFFFFF, badgeTex, { rough: 0.25, metal: 0.7, env: 1.3, transparent: true });
+  const badge = new THREE.Mesh(new THREE.PlaneGeometry(headSize * 0.24, headSize * 0.24), badgeMat);
+  badge.position.set(0, headY + headSize * 0.60, headSize * 0.54);
+  g.add(badge);
+
+  /* torso, belt, chest badge */
+  const torsoW = isChief ? 1.28 : 1.02, torsoH = isChief ? 1.15 : 0.95, torsoD = isChief ? 0.86 : 0.72;
+  const torsoMat = matFor('torso', 0x24365A, null, { rough: MAT.matte });
+  const torso = new THREE.Mesh(rbox(torsoW, torsoH, torsoD, 0.13), torsoMat);
+  torso.position.y = headY - headSize / 2 - torsoH / 2 - 0.04;
+  torso.castShadow = true;
+  torso.receiveShadow = true;
+  torso.name = 'copTorso';
+  g.add(torso);
+  const belt = new THREE.Mesh(rbox(torsoW * 1.05, 0.15, torsoD * 1.05, 0.3), matFor('belt', 0x14171E, null, { rough: MAT.plastic, metal: 0.2 }));
+  belt.position.y = torso.position.y - torsoH / 2 + 0.10;
+  g.add(belt);
+  const chestBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.26), badgeMat);
+  chestBadge.position.set(-torsoW * 0.22, torso.position.y + torsoH * 0.12, torsoD / 2 + 0.03);
+  g.add(chestBadge);
+  /* shoulder epaulettes read as uniform at a glance */
+  [-1, 1].forEach(function (s) {
+    const ep = new THREE.Mesh(rbox(torsoW * 0.34, 0.09, torsoD * 0.62, 0.3),
+      matFor('epaulette', 0x2F4670, null, { rough: MAT.matte }));
+    ep.position.set(s * torsoW * 0.32, torso.position.y + torsoH / 2 - 0.02, 0);
+    g.add(ep);
+  });
+
+  /* arms + gloves */
+  const armGeo = rbox(0.30, isChief ? 0.92 : 0.76, 0.30, 0.20);
+  const gloveGeo = rbox(isChief ? 0.42 : 0.34, isChief ? 0.40 : 0.32, isChief ? 0.40 : 0.32, 0.24);
+  const gloveMat = matFor('gloveCop', 0xEDE6C6, null, { rough: MAT.gloss });
+  const armH = armGeo.parameters ? armGeo.parameters.height : (isChief ? 0.92 : 0.76);
+  [-1, 1].forEach(function (s) {
+    const arm = new THREE.Mesh(armGeo, torsoMat);
+    arm.position.set(s * (torsoW / 2 + 0.18), torso.position.y + 0.05, 0);
+    arm.castShadow = true;
+    arm.name = 'copArm' + (s > 0 ? 'R' : 'L');
+    g.add(arm);
+    const hand = new THREE.Mesh(gloveGeo, gloveMat);
+    hand.position.set(s * (torsoW / 2 + 0.18), torso.position.y + 0.05 - (isChief ? 0.66 : 0.54), 0);
+    hand.castShadow = true;
+    hand.name = 'copHand' + (s > 0 ? 'R' : 'L');
+    g.add(hand);
+  });
+
+  /* legs + boots */
+  const legH = isChief ? 0.86 : 0.72;
+  const legGeo = rbox(0.34, legH, 0.34, 0.18);
+  const bootMat = matFor('boot', 0x191C24, null, { rough: MAT.plastic, metal: 0.1 });
+  [-1, 1].forEach(function (s) {
+    const leg = new THREE.Mesh(legGeo, torsoMat);
+    leg.position.set(s * 0.26, torso.position.y - torsoH / 2 - legH / 2 - 0.02, 0);
+    leg.castShadow = true;
+    g.add(leg);
+    const boot = new THREE.Mesh(rbox(0.40, 0.26, 0.62, 0.22), bootMat);
+    boot.position.set(s * 0.26, 0.13, 0.10);
+    boot.castShadow = true;
+    g.add(boot);
+  });
+
+  g.name = isChief ? 'Chief' : 'Rookie';
+  g.userData = { kind: 'cop', role: opts.role, head: head, faceTex: faceTex, torso: torso };
+  return g;
+}
+
 /* ------------------------------------------------------------------------- */
-/* VICTIM — plain emoji citizen, cream gloves, brown boots.                   */
+/* VICTIM — plain citizen, cream gloves, brown boots, "!!" pictogram.         */
 /* ------------------------------------------------------------------------- */
 function buildVictim() {
   const g = new THREE.Group();
   const faceTex = buildFaceTexture(VICTIM_FACE, VICTIM_LEGEND, 'victimFace');
   const skinTex = buildVoxelSideTexture(0xF5A623, 0xC97C11, 'victimSkin');
-  const head = headCube(1.30, faceTex, 0xFFFFFF, skinTex);
+  const head = headCube(1.30, faceTex, 0xFFFFFF, skinTex, { rough: MAT.satin });
   head.position.y = 1.95;
   head.name = 'victimHead';
   g.add(head);
-  const gloveMat = matFor('gloveVictim', 0xF2E3C2, null);
+  const gloveMat = matFor('gloveVictim', 0xF2E3C2, null, { rough: MAT.gloss });
   [-1, 1].forEach(function (s) {
-    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), gloveMat);
+    const hand = new THREE.Mesh(rbox(0.46, 0.46, 0.46, 0.24), gloveMat);
     hand.position.set(s * 0.98, 1.80, 0.06);
     hand.castShadow = true;
     g.add(hand);
   });
-  const bootMat = matFor('bootVictim', 0x6B4A2F, null);
+  const bootMat = matFor('bootVictim', 0x6B4A2F, null, { rough: MAT.plastic });
   [-1, 1].forEach(function (s) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.52, 0.26), bootMat);
+    const leg = new THREE.Mesh(rbox(0.26, 0.52, 0.26, 0.20), bootMat);
     leg.position.set(s * 0.30, 0.40, 0);
     leg.castShadow = true;
     g.add(leg);
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.22, 0.56), bootMat);
+    const boot = new THREE.Mesh(rbox(0.40, 0.22, 0.56, 0.25), bootMat);
     boot.position.set(s * 0.30, 0.11, 0.12);
     boot.castShadow = true;
     g.add(boot);
   });
-  /* "!!" as a pictogram: two bars + two dots, no glyphs */
+  /* "!!" pictogram: two bars + two dots, floating */
   const bang = new THREE.Group();
-  const bangMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.95, depthWrite: false });
+  const bangMat = matFor('bang', 0xFFFFFF, null, { basic: true, transparent: true, opacity: 0.95, depthWrite: false });
   [-0.16, 0.16].forEach(function (x) {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.44, 0.02), bangMat);
+    const bar = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.44), bangMat);
     bar.position.set(x, 0.10, 0);
     bang.add(bar);
-    const dot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.02), bangMat);
+    const dot = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12), bangMat);
     dot.position.set(x, -0.22, 0);
     bang.add(dot);
   });
@@ -1000,61 +1160,67 @@ function buildVictim() {
 }
 
 /* ------------------------------------------------------------------------- */
-/* K9 — brown dog, cream muzzle, floppy ears, tongue, tail.                   */
+/* K9 — brown dog, cream muzzle, floppy ears, tongue, tail. Rounded.          */
 /* ------------------------------------------------------------------------- */
 function buildK9() {
   const g = new THREE.Group();
   const faceTex = buildFaceTexture(K9_FACE, K9_LEGEND, 'k9Face');
   const furTex = buildVoxelSideTexture(0x9A6236, 0x6E3F1F, 'k9Fur');
-  const head = headCube(0.92, faceTex, 0xFFFFFF, furTex);
+  const head = headCube(0.92, faceTex, 0xFFFFFF, furTex, { rough: 0.7 });
   head.position.set(0, 1.24, 0.30);
   head.name = 'k9Head';
   g.add(head);
-  const furMat = matFor('k9Fur', 0x9A6236, furTex);
-  const creamMat = matFor('k9Cream', 0xF2E3C2, null);
+  const furMat = matFor('k9Fur', 0x9A6236, furTex, { rough: 0.7 });
+  const creamMat = matFor('k9Cream', 0xF2E3C2, null, { rough: MAT.gloss });
 
-  /* ears: two flat boxes angled out */
   [-1, 1].forEach(function (s) {
-    const ear = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.44, 0.30), furMat);
+    const ear = new THREE.Mesh(rbox(0.16, 0.44, 0.30, 0.30), furMat);
     ear.position.set(s * 0.50, 1.42, 0.26);
     ear.rotation.z = s * 0.28;
     ear.castShadow = true;
     g.add(ear);
   });
 
-  /* body */
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.56, 1.24), furMat);
+  const body = new THREE.Mesh(rbox(0.74, 0.56, 1.24, 0.20), furMat);
   body.position.set(0, 0.92, -0.30);
   body.castShadow = true;
+  body.receiveShadow = true;
   g.add(body);
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.40, 0.30), creamMat);
+  const chest = new THREE.Mesh(rbox(0.60, 0.40, 0.30, 0.28), creamMat);
   chest.position.set(0, 0.86, 0.28);
   g.add(chest);
 
-  /* legs */
-  const legGeo = new THREE.BoxGeometry(0.20, 0.62, 0.20);
+  const legGeo = rbox(0.20, 0.62, 0.20, 0.22);
   [[-0.26, 0.26], [0.26, 0.26], [-0.26, -0.76], [0.26, -0.76]].forEach(function (p) {
     const leg = new THREE.Mesh(legGeo, furMat);
     leg.position.set(p[0], 0.31, p[1]);
     leg.castShadow = true;
     g.add(leg);
-    const paw = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.30), creamMat);
+    const paw = new THREE.Mesh(rbox(0.24, 0.16, 0.30, 0.35), creamMat);
     paw.position.set(p[0], 0.08, p[1] + 0.06);
     g.add(paw);
   });
 
-  /* tail */
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.66), furMat);
+  const tail = new THREE.Mesh(rbox(0.16, 0.16, 0.66, 0.35), furMat);
   tail.position.set(0, 1.08, -1.02);
   tail.rotation.x = -0.55;
   tail.name = 'k9Tail';
   g.add(tail);
 
-  /* tongue */
-  const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.10, 0.28), matFor('tongue', 0xE8697A, null));
+  const tongue = new THREE.Mesh(rbox(0.22, 0.10, 0.28, 0.4), matFor('tongue', 0xE8697A, null, { rough: MAT.gloss }));
   tongue.position.set(0, 0.82, 0.62);
   tongue.name = 'k9Tongue';
   g.add(tongue);
+
+  /* collar reads as a police dog at a glance */
+  const collar = new THREE.Mesh(rbox(0.66, 0.12, 0.66, 0.3),
+    matFor('collar', 0x1B2A45, null, { rough: MAT.plastic, metal: 0.2 }));
+  collar.position.set(0, 0.72, 0.20);
+  g.add(collar);
+  const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.16),
+    matFor('badge', 0xFFFFFF, buildBadgeTexture(), { rough: 0.25, metal: 0.7, transparent: true }));
+  tag.position.set(0, 0.60, 0.55);
+  g.add(tag);
 
   g.name = 'K9';
   g.userData = { kind: 'k9', head: head, tail: tail, tongue: tongue, faceTex: faceTex };
@@ -1062,119 +1228,20 @@ function buildK9() {
 }
 
 /* ------------------------------------------------------------------------- */
-/* CROWD — emoji cubes (heart-eyes, laughing, ghost, poop, pizza)             */
+/* CROWD — emoji cubes, rounded.                                              */
 /* ------------------------------------------------------------------------- */
-const HEART_FACE = [
-  '................',
-  '................',
-  '..RR......RR....',
-  '.RRRR....RRRR...',
-  '.RRRR....RRRR...',
-  '..RR......RR....',
-  '................',
-  '................',
-  '................',
-  '................',
-  '...MMMMMMMMMM...',
-  '...MMMMMMMMMM...',
-  '....MMMMMMMM....',
-  '................',
-  '................',
-  '................'
-];
-const LAUGH_FACE = [
-  '................',
-  '................',
-  '.BBBB......BBBB.',
-  '.BWWB......BWWB.',
-  '.BBBB......BBBB.',
-  '................',
-  '................',
-  '..MMMMMMMMMMMM..',
-  '..MMTTTTTTTTMM..',
-  '..MMMMMMMMMMMM..',
-  '...MMMMMMMMMM...',
-  '................',
-  '..BB..........BB',
-  '................',
-  '................',
-  '................'
-];
-const GHOST_FACE = [
-  '................',
-  '................',
-  '................',
-  '................',
-  '..BB......BB....',
-  '..BB......BB....',
-  '..BB......BB....',
-  '..BB......BB....',
-  '................',
-  '...MMMMMMMMMM...',
-  '...MMMMMMMMMM...',
-  '....MMMMMMMM....',
-  '................',
-  '................',
-  '................',
-  '................'
-];
-const POOP_FACE = [
-  '................',
-  '................',
-  '................',
-  '................',
-  '..BB......BB....',
-  '..BBB....BBB....',
-  '..BB......BB....',
-  '................',
-  '................',
-  '...MMM..MMM.....',
-  '....MMMMMM......',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................'
-];
-const PIZZA_FACE = [
-  '................',
-  '................',
-  '................',
-  '..BB......BB....',
-  '..BB......BB....',
-  '................',
-  '................',
-  '...MMMMMMMMMM...',
-  '...MMTTTTTTMM...',
-  '...MMMMMMMMMM...',
-  '....MMMMMMMM....',
-  '................',
-  '................',
-  '................',
-  '................',
-  '................'
-];
-const EMOJI_FACES = {
-  heart: { rows: HEART_FACE, legend: { '.': '#FFD43B', R: '#FF3B5C', M: '#8B2E1F' } },
-  laugh: { rows: LAUGH_FACE, legend: { '.': '#FFD43B', B: '#1A1A1A', W: '#FFFFFF', M: '#8B2E1F', T: '#FFFFFF' } },
-  ghost: { rows: GHOST_FACE, legend: { '.': '#F4F4F4', B: '#1A1A1A', M: '#1A1A1A' } },
-  poop: { rows: POOP_FACE, legend: { '.': '#8A5A2B', B: '#1A1A1A', M: '#5B3A1A' } },
-  pizza: { rows: PIZZA_FACE, legend: { '.': '#F2C14E', B: '#1A1A1A', M: '#8B2E1F', T: '#FFF6D8' } }
-};
-
 function makeCrowdEmoji(kind, size) {
   const s = size || 0.7;
   const spec = EMOJI_FACES[kind] || EMOJI_FACES.heart;
   const key = 'emoji' + kind;
-  let tex = null;
-  if (!MAT_CACHE.has('face' + key + 'tex')) {
+  let tex = MAT_CACHE.get('face' + key + 'tex');
+  if (!tex) {
     tex = buildFaceTexture(spec.rows, spec.legend, key);
     MAT_CACHE.set('face' + key + 'tex', tex);
-  } else {
-    tex = MAT_CACHE.get('face' + key + 'tex');
   }
-  const skinTex = buildVoxelSideTexture(parseInt(spec.legend['.'].slice(1), 16), 0x000000, key + 'Skin');
-  const m = headCube(s, tex, 0xFFFFFF, skinTex);
+  const skinHex = parseInt(spec.legend['.'].slice(1), 16);
+  const skinTex = buildVoxelSideTexture(skinHex, 0x000000, key + 'Skin');
+  const m = headCube(s, tex, 0xFFFFFF, skinTex, { rough: MAT.satin });
   m.userData.kind = kind;
   return m;
 }
@@ -1183,28 +1250,28 @@ function makeCrowdEmoji(kind, size) {
 function setFaceGrid(shades, on) {
   const head = shades.userData.head;
   if (!head) return;
-  if (!shades.userData._gridTex) {
-    const t = buildShadesFaceGridTexture();
-    shades.userData._gridTex = t;
-  }
-  const tex = on ? shades.userData._gridTex : (shades.userData.faceTex || buildShadesFaceTexture());
-  head.material[4] = matFor('face' + tex.name, 0xFFFFFF, tex);
+  if (!shades.userData._gridTex) shades.userData._gridTex = buildShadesFaceGridTexture();
+  const tex = on ? shades.userData._gridTex : (shades.userData.skinFaceTex || buildShadesSkinTexture());
+  head.material[4] = matFor('face' + tex.name, 0xFFFFFF, tex, { rough: MAT.satin });
+  /* the 3D relief would hide the grid, so it is hidden while inspecting */
+  if (shades.userData.relief) shades.userData.relief.visible = !on;
 }
 
 /* ------------------------------------------------------------------------- */
-/* IDLE POSES — pure functions of t, used by the Hero Frame.                  */
+/* POSES — pure functions of t.                                              */
 /* ------------------------------------------------------------------------- */
 function poseShadesHero(shades, t) {
   const head = shades.userData.head;
+  const relief = shades.userData.relief;
   const phase = t * TAU * 1.9;
   shades.position.y = 0.05 + Math.abs(Math.sin(phase)) * 0.06;
   shades.rotation.x = 0.05;
   head.rotation.set(0.02, -0.20 + Math.sin(t * 0.9) * 0.02, -0.10);
+  if (relief) relief.rotation.copy(head.rotation);
   const gR = shades.getObjectByName('shadesGloveR');
   const gL = shades.getObjectByName('shadesGloveL');
   if (gR) { gR.position.set(1.05, 2.32, 0.42); gR.rotation.set(-0.35, 0, 0.15); }
   if (gL) { gL.position.set(-1.16, 1.86, -0.42); gL.rotation.set(0.40, 0, -0.1); }
-  const cuffR = shades.children.filter(function (o) { return o.name === '' && o.geometry && o.geometry.type === 'BoxGeometry'; });
   const legR = shades.getObjectByName('shadesLegR');
   const legL = shades.getObjectByName('shadesLegL');
   const shoeR = shades.getObjectByName('shadesShoeR');
@@ -1228,7 +1295,6 @@ function poseCopRun(cop, t, seed) {
   const phase = t * TAU * 2.3 + seed;
   const head = cop.userData.head;
   const torso = cop.userData.torso;
-  const baseY = head.position.y;
   cop.position.y = Math.abs(Math.sin(phase)) * 0.10;
   head.rotation.x = 0.10;
   head.rotation.z = Math.sin(phase) * 0.04;
@@ -1237,8 +1303,8 @@ function poseCopRun(cop, t, seed) {
   const armL = cop.getObjectByName('copArmL');
   const handR = cop.getObjectByName('copHandR');
   const handL = cop.getObjectByName('copHandL');
-  if (armR) { armR.rotation.x = Math.sin(phase) * 0.9 - 0.5; }
-  if (armL) { armL.rotation.x = Math.sin(phase + Math.PI) * 0.9 - 0.3; }
+  if (armR) armR.rotation.x = Math.sin(phase) * 0.9 - 0.5;
+  if (armL) armL.rotation.x = Math.sin(phase + Math.PI) * 0.9 - 0.3;
   if (handR && armR) { handR.position.z = -Math.sin(phase) * 0.28; handR.position.y = armR.position.y - 0.5; }
   if (handL && armL) { handL.position.z = Math.sin(phase) * 0.28; handL.position.y = armL.position.y - 0.5; }
 }
@@ -1252,6 +1318,7 @@ function poseVictimPanic(victim, t) {
   if (bang) {
     bang.position.y = 2.95 + Math.sin(t * 6.0) * 0.10;
     bang.scale.setScalar(1 + Math.sin(t * 6.0) * 0.12);
+    if (App.camera) bang.quaternion.copy(App.camera.quaternion);
   }
 }
 
@@ -2107,9 +2174,10 @@ function buildRenderer(container, w, h) {
   renderer.setPixelRatio(1);
   renderer.setSize(w, h, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = CONFIG.shadows;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(PAL.sky, 1);
   diagnostics.gl = (renderer.capabilities && renderer.capabilities.isWebGL2) ? 'webgl2' : 'webgl1';
   return renderer;
@@ -2121,13 +2189,22 @@ function buildPost(renderer, scene, camera) {
   const composer = new THREE_ADDONS.EffectComposer(renderer);
   const renderPass = new THREE_ADDONS.RenderPass(scene, camera);
   composer.addPass(renderPass);
-  const bloom = new THREE_ADDONS.UnrealBloomPass(size, 0.34, 0.62, 0.88);
+  const bloom = new THREE_ADDONS.UnrealBloomPass(size, 0.30, 0.55, 0.92);
   composer.addPass(bloom);
   const vig = new THREE_ADDONS.ShaderPass(FX_VIGNETTE);
   composer.addPass(vig);
+  /* SMAA runs in linear space, output pass does tone mapping + sRGB */
+  let smaa = null;
+  if (THREE_ADDONS.SMAAPass) {
+    smaa = new THREE_ADDONS.SMAAPass(
+      renderer.domElement.width, renderer.domElement.height
+    );
+    smaa.enabled = true;
+    composer.addPass(smaa);
+  }
   const out = new THREE_ADDONS.OutputPass();
   composer.addPass(out);
-  return { composer: composer, bloom: bloom, renderPass: renderPass, vigPass: vig, outPass: out };
+  return { composer: composer, bloom: bloom, renderPass: renderPass, vigPass: vig, outPass: out, smaa: smaa };
 }
 
 /* Screen-space vignette + a hint of warm grade. Cheap: one fullscreen pass. */
@@ -2158,15 +2235,34 @@ const FX_VIGNETTE = {
   ].join('\n')
 };
 
+/* Image-based lighting: a tiny procedural room baked into a PMREM cube.
+   This is what makes the plastic read as plastic instead of flat colour. */
+function applyEnvironment(renderer, scene) {
+  if (!THREE_ADDONS.RoomEnvironment || !THREE.PMREMGenerator) { diagWarn('env', 'PMREM unavailable'); return; }
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const room = new THREE_ADDONS.RoomEnvironment(renderer);
+    const rt = pmrem.fromScene(room, 0.04);
+    scene.environment = rt.texture;
+    App.envRT = rt;
+    App.pmrem = pmrem;
+    room.dispose();
+  } catch (e) {
+    diagError('env', e);
+  }
+}
+
 function buildLights(scene) {
-  const hemi = new THREE.HemisphereLight(0xCFE8FF, 0x6B5E4A, 1.15);
+  const hemi = new THREE.HemisphereLight(0xD6ECFF, 0x8A7454, 0.85);
   scene.add(hemi);
 
-  const key = new THREE.DirectionalLight(0xFFF2D0, 2.2);
+  const key = new THREE.DirectionalLight(0xFFF4DC, 2.9);
   key.position.set(-11, 16, 10);
   key.castShadow = CONFIG.shadows;
   key.shadow.mapSize.set(2048, 2048);
-  const d = 16;
+  key.shadow.radius = 3;
+  const d = 13;
   key.shadow.camera.left = -d; key.shadow.camera.right = d;
   key.shadow.camera.top = d; key.shadow.camera.bottom = -d;
   key.shadow.camera.near = 1; key.shadow.camera.far = 70;
@@ -2176,12 +2272,13 @@ function buildLights(scene) {
   scene.add(key); scene.add(key.target);
   App.keyLight = key;
 
-  const fill = new THREE.DirectionalLight(0x9FC7FF, 0.42);
+  const fill = new THREE.DirectionalLight(0x9FC7FF, 0.55);
   fill.position.set(9, 7, -8);
   scene.add(fill);
 
-  const rim = new THREE.DirectionalLight(0xFFD8A0, 0.30);
-  rim.position.set(2, 4, -14);
+  /* rim/back light: separates the cast from the busy skyline */
+  const rim = new THREE.DirectionalLight(0xFFE0B0, 0.85);
+  rim.position.set(3, 6, -18);
   scene.add(rim);
   return key;
 }
@@ -2343,10 +2440,13 @@ function bootApp(container) {
   App.camera = new THREE.PerspectiveCamera(HERO_CAM.fov, w / h, 0.12, 600);
   applyHeroCamera();
 
+  applyEnvironment(App.renderer, App.scene);
+
   const post = buildPost(App.renderer, App.scene, App.camera);
   if (post) {
     App.composer = post.composer; App.bloom = post.bloom;
     App.renderPass = post.renderPass; App.outPass = post.outPass; App.vigPass = post.vigPass;
+    App.smaa = post.smaa;
   } else {
     App.quality = false;
     const q = document.getElementById('qualityToggle');
