@@ -17,7 +17,8 @@ script from `vendor/lib.bundle.js` (no importmap, no CDN, no network).
 | Path | What it is |
 |---|---|
 | `index.html` | the whole film: config, textures, characters, world, shots, audio, player |
-| `vendor/lib.bundle.js` | pinned build of `three@0.160.0` + addons + `mp4-muxer@5.2.2` |
+| `vendor/lib.bundle.eea70b3c6c.js` | pinned build of `three@0.160.0` + addons + `mp4-muxer@5.2.2` (content-hashed name: a stale cached bundle was pairing with a new index.html and killing the boot) |
+| `vendor/lib.bundle.js` | legacy filename, kept only as a runtime fallback |
 | `vendor/VENDOR-NOTES.md` | exact versions + reproducible build recipe |
 | `vendor/*-LICENSE` | MIT licenses |
 
