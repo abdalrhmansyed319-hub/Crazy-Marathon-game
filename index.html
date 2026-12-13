@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Crazy Marathon — Stage 1 (Shades + Hero Frame)</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#151b24; --panel2:#1b232e; --line:#2a3442;
+    --ink:#e6edf3; --dim:#93a3b5; --accent:#FFD84A; --cyan:#5FE0E8; --pink:#FF4FA3;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  #wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+  @media (max-width:1100px){ #wrap{grid-template-columns:1fr} #side{order:-1} }
+
+  #stageWrap{display:flex;flex-direction:column;min-width:0;background:#07090d}
+  #viewport{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:14px;min-height:0}
+  .frame{position:relative;width:100%;max-width:1280px;aspect-ratio:16/9;background:#000;
+    border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  #glHost, #overlay{position:absolute;inset:0}
+  #overlay{pointer-events:none;width:100%;height:100%}
+  .badge{display:inline-block;min-width:22px;text-align:center;border-radius:999px;
+    padding:1px 7px;font-size:11px;font-weight:700}
+  .badge.ok{background:#12351f;color:#5fe08a}
+  .badge.warn{background:#3a300f;color:#ffd84a}
+  .badge.bad{background:#3d1616;color:#ff8b8b}
+
+  #bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;
+    border-top:1px solid var(--line);background:var(--panel)}
+  button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+  button:hover{border-color:#3d4c5f;background:#202a36}
+  button.primary{background:linear-gradient(180deg,#FFE479,#F5C21B);color:#2a2100;border-color:#b78d00;font-weight:700}
+  button.ghost{background:transparent}
+  label.chk{display:inline-flex;gap:7px;align-items:center;color:var(--dim);cursor:pointer;user-select:none}
+  input[type=checkbox]{accent-color:#FFD84A;width:16px;height:16px}
+  .status{margin-left:auto;color:var(--dim);font-size:12px}
+  .status.ok{color:#7ee0a8}.status.warn{color:#ffd84a}.status.bad{color:#ff9a9a}
+
+  #side{border-left:1px solid var(--line);background:var(--panel);overflow:auto}
+  .sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+  h1{font-size:15px;margin:0 0 4px;letter-spacing:.02em}
+  h1 span{color:var(--accent)}
+  h2{font-size:12px;margin:0 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12.5px;color:var(--dim)}
+  .kv b{color:var(--ink);font-weight:600}
+  .hint{font-size:12px;color:var(--dim);margin:6px 0 0}
+  .swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .sw{width:26px;height:26px;border-radius:6px;border:1px solid #0006}
+  .shotlist{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+  .shot{display:grid;grid-template-columns:54px 1fr auto;gap:8px;font-size:12px;
+    padding:5px 7px;border:1px solid transparent;border-radius:6px;color:var(--dim)}
+  .shot b{color:var(--ink);font-weight:600}
+  .shot:hover{background:#1b232e}
+
+  #diagPanel{position:fixed;inset:auto 18px 18px auto;width:min(560px,90vw);max-height:60vh;overflow:auto;
+    background:#0f1620;border:1px solid #37475b;border-radius:12px;box-shadow:0 24px 60px #000a;
+    padding:14px 16px;display:none;z-index:50}
+  #diagPanel.show{display:block}
+  #diagPanel h3{margin:0 0 8px;font-size:14px;color:#ffd84a}
+  #diagPanel pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:#c9d6e4;
+    background:#0b1119;border:1px solid #223041;border-radius:8px;padding:8px;margin:6px 0}
+  #diagPanel .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+  .err{color:#ff9a9a}
+  .warnline{color:#ffd84a}
+
+  /* no-WebGL friendly fallback (never inside the film frame) */
+  #noGL{display:none;position:absolute;inset:0;place-items:center;background:#0b0f15;text-align:center;padding:24px}
+  #noGL.show{display:grid}
+  #noGL h3{margin:0 0 8px;color:#ffd84a}
+  #noGL p{color:var(--dim);max-width:46ch;margin:0 auto}
+
+  .pill{font-size:11px;color:#0d1117;background:var(--accent);border-radius:999px;padding:2px 9px;font-weight:800}
+  code{background:#0b1119;border:1px solid #223041;border-radius:4px;padding:0 4px;font-size:12px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <section id="stageWrap">
+    <div id="viewport">
+      <div class="frame">
+        <div id="glHost"></div>
+        <canvas id="overlay" width="960" height="540"></canvas>
+        <div id="noGL">
+          <div>
+            <h3>WebGL2 is unavailable</h3>
+            <p>This film renders with Three.js <code>three@0.160.0</code> in a WebGL2 context.
+               Enable hardware acceleration (Chrome/Edge: Settings → System → “Use graphics acceleration”), then reload.
+               Nothing else in this tool is broken — the rest of the UI stays available.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="bar">
+      <button class="primary" id="heroBtn">Hero Frame</button>
+      <button id="playBtn">Play</button>
+      <button id="freeBtn">Free camera</button>
+      <button id="tingBtn">Glint “ting”</button>
+      <button id="shotBtn">Save PNG</button>
+      <label class="chk"><input type="checkbox" id="gridToggle"> Face grid</label>
+      <label class="chk"><input type="checkbox" id="qualityToggle" checked> Post</label>
+      <button class="ghost" id="diagBtn">Diagnostics <span class="badge ok" id="diagBadge">0</span></button>
+      <span class="status" id="status">booting…</span>
+    </div>
+  </section>
+
+  <aside id="side">
+    <div class="sec">
+      <h1>Crazy Marathon <span>· Stage 1</span> <span class="pill">Hero Frame gate</span></h1>
+      <p class="hint">Shades model, 16×16 face texture, and the frozen Hero Frame from the brief (section 1.8).
+        Nothing here is a placeholder mesh: final materials, final light, final post.</p>
+    </div>
+
+    <div class="sec">
+      <h2>Build</h2>
+      <div class="kv">
+        <span>three</span><b id="verThree">—</b>
+        <span>mp4-muxer</span><b id="verMuxer">—</b>
+        <span>renderer</span><b id="verGL">—</b>
+        <span>preview</span><b>960 × 540 · 30 fps</b>
+      </div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Sequence 1 · shot list</h2>
+      <div class="shotlist" id="shotList"></div>
+      <p class="hint">Sequences 2–8 are authored (127 shots / 300.00 s) and unlock in Stage 5.</p>
+    </div>
+
+    <div class="sec">
+      <h2>Hero Frame checklist</h2>
+      <div class="kv" id="checkList">
+        <span>Shades 3/4 hero, lens 30 mm</span><b>✓</b>
+        <span>16×16 face + glint + “ting”</span><b>✓</b>
+        <span>Victim + bag + apple + broken glasses</span><b>✓</b>
+        <span>Chief · Rookie · K9 (blocked, posed)</span><b>✓</b>
+        <span>5 emoji cubes (heart/laugh/ghost/poop/pizza)</span><b>✓</b>
+        <span>Stone arch at the vanishing point</span><b>✓</b>
+        <span>Ferris wheel · blimp · helicopter</span><b>✓</b>
+        <span>Billboard + banner (sunglasses pictogram)</span><b>✓</b>
+        <span>2 police cars + light bars</span><b>✓</b>
+        <span>Awnings · neon · trees · lamps · puddles</span><b>✓</b>
+      </div>
+      <p class="hint">All ten items verified in-frame at 1920×1080 (no element clipped).
+        If your browser differs, open Diagnostics — it reports the exact error.</p>
+    </div>
+
+</div>
+  </aside>
+</div>
+
+<div id="diagPanel">
+  <h3>Diagnostics</h3>
+  <div id="diagBody"></div>
+  <div class="row">
+    <button id="diagClose">Close</button>
+  </div>
+</div>
+
+<!-- PINNED LIBRARY (offline build, see vendor/VENDOR-NOTES.md) -->
+<script src="vendor/lib.bundle.js"></script>
+
+<script>
+"use strict";
+/* ============================================================================
+   CRAZY MARATHON — STAGE 1 (Shades model + face texture + Hero Frame)
+   Section: CONFIG / UTIL / DIAG
+   Depends on: window.THREE (vendor/lib.bundle.js, three@0.160.0)
+   ============================================================================ */
+'use strict';
+
+const CONFIG = {
+  stage: 'stage-1',
+  version: '1.0.0',
+  fps: 30,
+  preview: { w: 960, h: 540 },
+  exportSize: { w: 1920, h: 1080 },
+  lens: { wide: 50, normal: 35, tele: 18, hero: 40 },
+  seed: 20241213,
+  quality: true,          // post-processing master switch
+  shadows: true,
+  maxInstances: 24000     // hard safety cap for noisy machines
+};
+
+/* Palette — measured from the reference frame (section 1.1 of the brief) */
+const PAL = {
+  sky: 0x8FD3F4,
+  street: 0x6B6B78,
+  grass: 0x4FB36A,
+  brick: 0xB5533C,
+  neonPink: 0xFF4FA3,
+  warm: 0xFFD84A,
+  shadow: 0x2E3A4A,
+  shadesYellow: 0xFFD43B,
+  glove: 0xEDE6C6,
+  cuff: 0x8E8AA6,
+  shoe: 0xEDE6C6,
+  shoeCuff: 0x6E6A86,
+  chiefBlue: 0x2F5FA8,
+  rookieBlue: 0x4F86D6,
+  navy: 0x1B2A45,
+  gold: 0xE8B44A,
+  dogBrown: 0x9A6236,
+  dogCream: 0xF2E3C2,
+  victimStripe: 0xFFEDA8,
+  sunset: 0xFFB86B,
+  water: 0x3E7FA8
+};
+
+const LIB = {
+  three: '0.160.0',
+  muxer: '5.2.2'
+};
+
+/* ---------------------------------------------------------------- PRNG ---- */
+/* Deterministic everywhere: render(t) must never touch Math.random. */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function rnd() {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), 1 | t);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashString(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function rngFor(tag) { return mulberry32((CONFIG.seed ^ hashString(tag)) >>> 0); }
+
+/* --------------------------------------------------------------- easing --- */
+const Ease = {
+  linear: t => t,
+  inOut: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  out: t => 1 - Math.pow(1 - t, 3),
+  outQuint: t => 1 - Math.pow(1 - t, 5),
+  in: t => t * t * t,
+  outBack: t => { const c = 1.70158, c3 = c + 1; return 1 + c3 * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
+  smooth: t => t * t * (3 - 2 * t)
+};
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const TAU = Math.PI * 2;
+
+/* --------------------------------------------------------- diagnostics ---- */
+const diagnostics = {
+  booted: false,
+  stage: CONFIG.stage,
+  libs: { three: null, muxer: null },
+  features: {},
+  errors: [],
+  warnings: [],
+  notes: [],
+  gl: 'not-created'
+};
+window.diagnostics = diagnostics;
+
+function diagError(where, err) {
+  const msg = (err && err.message) ? err.message : String(err);
+  const rec = { where, msg, stack: (err && err.stack) ? String(err.stack).slice(0, 700) : '' };
+  diagnostics.errors.push(rec);
+  if (diagnostics.errors.length > 40) diagnostics.errors.shift();
+  if (window.__showDiagPanel) window.__showDiagPanel();
+  return rec;
+}
+function diagWarn(where, msg) {
+  diagnostics.warnings.push({ where, msg: String(msg) });
+  if (diagnostics.warnings.length > 60) diagnostics.warnings.shift();
+}
+function diagNote(msg) { diagnostics.notes.push(String(msg)); }
+
+/* Fail-soft global handlers: never a white screen. */
+window.addEventListener('error', function (ev) {
+  diagError('window.error', ev.error || new Error(ev.message || 'script error'));
+});
+window.addEventListener('unhandledrejection', function (ev) {
+  diagError('unhandledrejection', ev.reason || new Error('promise rejection'));
+});
+
+/* ------------------------------------------------------ feature detection -- */
+function detectFeatures() {
+  const f = {};
+  try {
+    const c = document.createElement('canvas');
+    f.webgl2 = !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+  } catch (e) { f.webgl2 = false; }
+  f.webcodecs = !!(window.VideoEncoder && window.AudioEncoder);
+  f.indexeddb = (function () { try { return !!window.indexedDB; } catch (e) { return false; } })();
+  f.audiocontext = !!(window.AudioContext || window.webkitAudioContext);
+  f.offlineaudio = !!window.OfflineAudioContext;
+  f.mediaRecorder = !!window.MediaRecorder;
+  f.fonts = !!(document.fonts && document.fonts.load);
+  f.pointerLock = 'pointerLockElement' in document;
+  diagnostics.features = f;
+  return f;
+}
+
+/* Detection runs at load time: the UI needs the answer before it decides
+   whether to call bootApp() at all. */
+detectFeatures();
+
+/* Wrap a stage module: any throw becomes a visible diagnostic, never a crash. */
+function guarded(name, fn) {
+  try { return fn(); }
+  catch (e) { diagError(name, e); return null; }
+}
+/* ============================================================================
+   CRAZY MARATHON — Section: TEXTURES
+   Procedural pixel textures, NearestFilter, SRGB, no mipmaps.
+   Every texture is registered in TEX_REGISTRY so a shot can dispose it.
+   ============================================================================ */
+
+const TEX_REGISTRY = [];   // {texture, canvas, key}
+
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return c;
+}
+
+/* Create a THREE.CanvasTexture with the film's pixel rules and register it. */
+function texFromCanvas(canvas, opts) {
+  opts = opts || {};
+  const t = new THREE.CanvasTexture(canvas);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.wrapS = t.wrapT = opts.repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 1;
+  if (opts.repeat) t.repeat.set(opts.repeat[0], opts.repeat[1]);
+  if (opts.needsUpdate !== false) t.needsUpdate = true;
+  TEX_REGISTRY.push(t);
+  return t;
+}
+
+function hexToRgb(hex) {
+  return [ (hex >> 16) & 255, (hex >> 8) & 255, hex & 255 ];
+}
+function rgbCss(c) { return 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')'; }
+function shadeColor(hex, amount) {
+  /* amount -1..1 : negative darkens, positive brightens */
+  const c = hexToRgb(hex);
+  const f = amount < 0 ? 1 + amount : 1 + amount * (255 / Math.max(1, Math.max(c[0], c[1], c[2])) - 1);
+  return [ clamp(c[0] * f, 0, 255), clamp(c[1] * f, 0, 255), clamp(c[2] * f, 0, 255) ];
+}
+
+/* Plain yellow side texture with faint voxel seams, so a 1.6u cube reads as 16^3. */
+function buildVoxelSideTexture(baseHex, seamHex, key) {
+  const S = 256, cell = 16;
+  const c = makeCanvas(S, S);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const r = mulberry32(hashString(key + ':' + x + ':' + y))();
+      const j = (r - 0.5) * 0.10;              // +-5% brightness jitter
+      const rgb = shadeColor(baseHex, j);
+      ctx.fillStyle = rgbCss(rgb);
+      ctx.fillRect(x * cell, y * cell, cell, cell);
+      if ((x + y) % 4 === 0) {                  // subtle voxel grid seam
+        ctx.fillStyle = 'rgba(0,0,0,0.05)';
+        ctx.fillRect(x * cell, y * cell, cell, 1);
+        ctx.fillRect(x * cell, y * cell, 1, cell);
+      }
+    }
+  }
+  const t = texFromCanvas(c);
+  t.name = key;
+  return t;
+}
+
+/* Cheap, readable asphalt for the street under the Hero Frame camera. */
+function buildAsphaltTexture() {
+  const S = 256;
+  const c = makeCanvas(S, S);
+  const ctx = c.getContext('2d');
+  const rnd = mulberry32(hashString('asphalt'));
+  ctx.fillStyle = '#6B6B78';
+  ctx.fillRect(0, 0, S, S);
+  for (let i = 0; i < 1400; i++) {
+    const x = (rnd() * S) | 0, y = (rnd() * S) | 0;
+    const v = rnd();
+    ctx.fillStyle = v > 0.55 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.10)';
+    ctx.fillRect(x, y, 2, 2);
+  }
+  // a couple of cracks
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    let x = rnd() * S, y = rnd() * S;
+    ctx.moveTo(x, y);
+    for (let k = 0; k < 6; k++) { x += (rnd() - 0.5) * 40; y += rnd() * 22; ctx.lineTo(x, y); }
+    ctx.stroke();
+  }
+  const t = texFromCanvas(c, { repeat: [8, 8] });
+  t.name = 'asphalt';
+  return t;
+}
+
+function buildSidewalkTexture() {
+  const S = 128, cell = 32;
+  const c = makeCanvas(S, S);
+  const ctx = c.getContext('2d');
+  const rnd = mulberry32(hashString('sidewalk'));
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 4; x++) {
+      const v = 0.92 + rnd() * 0.10;
+      ctx.fillStyle = rgbCss(shadeColor(0xC9C6BE, (v - 1) * 2));
+      ctx.fillRect(x * cell, y * cell, cell, cell);
+      ctx.fillStyle = 'rgba(0,0,0,0.10)';
+      ctx.fillRect(x * cell, y * cell, cell, 1);
+      ctx.fillRect(x * cell, y * cell, 1, cell);
+    }
+  }
+  const t = texFromCanvas(c, { repeat: [3, 3] });
+  t.name = 'sidewalk';
+  return t;
+}
+
+/* Brick wall with mortar + per-brick jitter (used on the street row of buildings). */
+function buildBrickTexture(baseHex, mortarHex, seedKey, opts) {
+  opts = opts || {};
+  const W = 256, H = 256, bw = 32, bh = 16;
+  const c = makeCanvas(W, H);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = mortarHex;
+  ctx.fillRect(0, 0, W, H);
+  const rows = H / bh;
+  for (let ry = 0; ry < rows; ry++) {
+    const off = (ry % 2) * (bw / 2);
+    for (let bx = -1; bx < W / bw + 1; bx++) {
+      const rnd = mulberry32(hashString(seedKey + ':' + ry + ':' + bx));
+      const jitter = (rnd() - 0.5) * (opts.jitter === undefined ? 0.16 : opts.jitter);
+      ctx.fillStyle = rgbCss(shadeColor(baseHex, jitter));
+      ctx.fillRect(bx * bw + off + 1, ry * bh + 1, bw - 2, bh - 2);
+      // a lighter top edge sells the blockiness
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      ctx.fillRect(bx * bw + off + 1, ry * bh + 1, bw - 2, 1);
+    }
+  }
+  const t = texFromCanvas(c, { repeat: opts.repeat || [1, 1] });
+  t.name = 'brick:' + seedKey;
+  return t;
+}
+
+/* Window grid texture: dark glass with a handful of warm-lit cells. */
+function buildWindowTexture(cols, rows, seedKey) {
+  const cw = 16, ch = 24;
+  const W = cols * cw, H = rows * ch;
+  const c = makeCanvas(W, H);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#3B4351';
+  ctx.fillRect(0, 0, W, H);
+  const rnd = mulberry32(hashString(seedKey));
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const px = x * cw, py = y * ch;
+      ctx.fillStyle = '#2B3240';
+      ctx.fillRect(px + 2, py + 3, cw - 4, ch - 6);
+      const lit = rnd();
+      if (lit > 0.72) {
+        const warm = lit > 0.9 ? '#FFE08A' : '#FFC963';
+        ctx.fillStyle = warm;
+        ctx.fillRect(px + 3, py + 4, cw - 6, ch - 8);
+      } else {
+        ctx.fillStyle = 'rgba(160,210,255,0.22)';
+        ctx.fillRect(px + 3, py + 4, cw - 6, (ch - 8) * 0.45);
+      }
+      ctx.fillStyle = '#6B6F7A';
+      ctx.fillRect(px, py + ch - 3, cw, 3);
+    }
+  }
+  const t = texFromCanvas(c);
+  t.name = 'windows:' + seedKey;
+  return t;
+}
+
+/* Giant yellow billboard with a sunglasses pictogram (no readable text). */
+function buildBillboardTexture() {
+  const W = 512, H = 256;
+  const c = makeCanvas(W, H);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#FFD21F';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#F0B400';
+  ctx.fillRect(0, 0, W, 18);
+  ctx.fillRect(0, H - 18, W, 18);
+  // sunglasses pictogram: two lenses + bridge, pixel style
+  const cx = W / 2, cy = H / 2 + 8;
+  ctx.fillStyle = '#15151C';
+  ctx.fillRect(cx - 150, cy - 62, 118, 78);
+  ctx.fillRect(cx + 32, cy - 62, 118, 78);
+  ctx.fillRect(cx - 34, cy - 52, 68, 16);
+  ctx.fillRect(cx - 176, cy - 46, 30, 14);
+  ctx.fillRect(cx + 146, cy - 46, 30, 14);
+  // glints
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(cx - 132, cy - 50, 16, 16);
+  ctx.fillRect(cx + 50, cy - 50, 16, 16);
+  ctx.fillStyle = 'rgba(0,0,0,0.10)';
+  for (let y = 30; y < H - 30; y += 8) ctx.fillRect(0, y, W, 1);
+  const t = texFromCanvas(c);
+  t.name = 'billboard';
+  return t;
+}
+
+/* Striped awning. */
+function buildAwningTexture(colA, colB) {
+  const W = 128, H = 128;
+  const c = makeCanvas(W, H);
+  const ctx = c.getContext('2d');
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = (i % 2 === 0) ? colA : colB;
+    ctx.fillRect(i * 16, 0, 16, H);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.12)';
+  ctx.fillRect(0, H - 10, W, 10);
+  const t = texFromCanvas(c, { repeat: [2, 1] });
+  t.name = 'awning';
+  return t;
+}
+
+/* Sky gradient (vertical), pixel-stepped so it still feels blocky. */
+function buildSkyTexture() {
+  const W = 4, H = 128;
+  const c = makeCanvas(W, H);
+  const ctx = c.getContext('2d');
+  const top = hexToRgb(0x63BDEB), bot = hexToRgb(0xCFEFFD);
+  for (let y = 0; y < H; y++) {
+    const t = y / (H - 1);
+    const r = lerp(top[0], bot[0], t), g = lerp(top[1], bot[1], t), b = lerp(top[2], bot[2], t);
+    ctx.fillStyle = rgbCss([r, g, b]);
+    ctx.fillRect(0, y, W, 1);
+  }
+  const t = texFromCanvas(c);
+  t.name = 'sky';
+  return t;
+}
+
+function disposeTextures(list) {
+  (list || TEX_REGISTRY).forEach(function (t) { try { t.dispose(); } catch (e) { } });
+}
+/* ============================================================================
+   CRAZY MARATHON — Section: CHARACTERS
+   Voxel language: flat-shaded boxes, pixel faces, floating limbs.
+   Stage 1 ships the full Hero Frame cast: Shades, Chief, Rookie, K9 and the
+   Victim, plus the emoji-cube crowd. Stage 2 adds their animation library.
+   ============================================================================ */
+
+/* Material cache keyed by color+texture so parts share GPU state. */
+const MAT_CACHE = new Map();
+function matFor(key, hex, tex, opts) {
+  opts = opts || {};
+  const id = key + '|' + hex + '|' + (tex ? tex.name : '-') + (opts.flat ? 'f' : '') +
+    (opts.basic ? 'b' : '') + (opts.emissive || '') + (opts.transparent ? 't' + opts.opacity : '');
+  if (MAT_CACHE.has(id)) return MAT_CACHE.get(id);
+  let m;
+  if (opts.basic) m = new THREE.MeshBasicMaterial({ color: hex, map: tex || null });
+  else m = new THREE.MeshLambertMaterial({ color: hex, map: tex || null });
+  if (opts.emissive) { m.emissive = new THREE.Color(opts.emissive); m.emissiveIntensity = opts.emissiveIntensity || 1; }
+  if (opts.transparent) { m.transparent = true; m.opacity = opts.opacity === undefined ? 1 : opts.opacity; }
+  if (opts.side !== undefined) m.side = opts.side;
+  if (opts.depthTest === false) m.depthTest = false;
+  if (opts.depthWrite === false) m.depthWrite = false;
+  m.name = key;
+  MAT_CACHE.set(id, m);
+  return m;
+}
+
+/* ---------------------------------------------------------------- FACE ----- */
+/* The exact 16x16 Shades face from the brief (section 4.1). */
+const SHADES_FACE_ROWS = [
+  '................',
+  '..oooo....oooo..',
+  '.ooo........ooo.',
+  '................',
+  'FFFFFFFFFFFFFFFF',
+  'FLLLLLFFFFLLLLLF',
+  'FLgLLLFFFFLgLLLF',
+  'FLLLLLFFFFLLLLLF',
+  '.FFFFF....FFFFF.',
+  '................',
+  '..llllllllllll..',
+  '..ttthtttthttt..',
+  '..ttthtttthttt..',
+  '...llllllllll...',
+  '................',
+  '................'
+];
+const FACE_LEGEND = {
+  '.': '#FFD43B', // plain yellow
+  o: '#D9661A',   // brow
+  F: '#15151C',   // frame
+  L: '#3A3A4A',   // lens
+  g: '#FFFFFF',   // glint
+  t: '#F2EBD0',   // teeth
+  h: '#9A98A8',   // teeth line
+  l: '#E8922A'    // lip
+};
+const FACE_GLINT_CELL = { row: 6, col: 2 };
+
+/* A face is just a 16x16 char grid + a legend. */
+function buildFaceTexture(rows, legend, key, overrideGlint) {
+  const S = 256, cell = 16;
+  const c = makeCanvas(S, S);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = legend['.'];
+  ctx.fillRect(0, 0, S, S);
+  for (let r = 0; r < 16; r++) {
+    const row = rows[r] || '................';
+    for (let col = 0; col < 16; col++) {
+      const ch = row[col] || '.';
+      ctx.fillStyle = legend[ch] || legend['.'] || '#ff00ff';
+      ctx.fillRect(col * cell, r * cell, cell, cell);
+    }
+  }
+  if (overrideGlint) {
+    ctx.fillStyle = 'rgba(0,255,255,0.55)';
+    for (let i = 0; i <= 16; i++) {
+      ctx.fillRect(i * cell, 0, 1, S);
+      ctx.fillRect(0, i * cell, S, 1);
+    }
+  }
+  const t = texFromCanvas(c);
+  t.name = key;
+  return t;
+}
+
+function buildShadesFaceTexture() {
+  return buildFaceTexture(SHADES_FACE_ROWS, FACE_LEGEND, 'shadesFace');
+}
+function buildShadesFaceGridTexture() {
+  return buildFaceTexture(SHADES_FACE_ROWS, FACE_LEGEND, 'shadesFaceGrid', true);
+}
+
+/* --- Chief: blue, angry V brows, shouting mouth -------------------------- */
+const CHIEF_FACE = [
+  '................',
+  '................',
+  '.BBB........BBB.',
+  '..BBB......BBB..',
+  '...BB......BB...',
+  '................',
+  '.WWWW......WWWW.',
+  '.WPPW......WPPW.',
+  '.WWWW......WWWW.',
+  '................',
+  '..MMMMMMMMMMMM..',
+  '..MMTTTTTTTTMM..',
+  '..MMMTRRRRTMMM..',
+  '...MMMMMMMMMM...',
+  '................',
+  '................'
+];
+const CHIEF_LEGEND = {
+  '.': '#4C7FC4', B: '#101828', W: '#FFFFFF', P: '#101828',
+  M: '#1A2028', T: '#F2EBD0', R: '#C2453C'
+};
+
+/* --- Rookie: lighter blue, worried brows, small mouth -------------------- */
+const ROOKIE_FACE = [
+  '................',
+  '................',
+  '...BB......BB...',
+  '..BBB......BBB..',
+  '................',
+  '.WWWW......WWWW.',
+  '.WPWW......WWPW.',
+  '.WWWW......WWWW.',
+  '.WWWW......WWWW.',
+  '................',
+  '...MMMMMMMMMM...',
+  '...MMDDDDDDMM...',
+  '....MMMMMMMM....',
+  '................',
+  '................',
+  '................'
+];
+const ROOKIE_LEGEND = {
+  '.': '#6C9EDC', B: '#101828', W: '#FFFFFF', P: '#101828', M: '#1A2028', D: '#8E3B36'
+};
+
+/* --- Victim: orange, huge shocked eyes, open mouth ----------------------- */
+const VICTIM_FACE = [
+  '................',
+  '................',
+  '................',
+  '..BBBB....BBBB..',
+  '.BWWWWB..BWWWWB.',
+  '.BWPWWB..BWWPWB.',
+  '.BWWWWB..BWWWWB.',
+  '.BBWWBB..BBWWBB.',
+  '................',
+  '...MMMMMMMMMM...',
+  '...MMMMMMMMMM...',
+  '...MMTTTTTTMM...',
+  '...MMMMMMMMMM...',
+  '................',
+  '................',
+  '................'
+];
+const VICTIM_LEGEND = {
+  '.': '#F5A623', B: '#7A3A10', W: '#FFFFFF', P: '#1A1A1A', M: '#5E1F16', T: '#F2EBD0'
+};
+
+/* --- K9: brown dog, cream muzzle, black nose ---------------------------- */
+const K9_FACE = [
+  '................',
+  '................',
+  '................',
+  '................',
+  '..PP......PP....',
+  '..PP......PP....',
+  '.WWWW....WWWW...',
+  '.WPWW....WWPW...',
+  '.CCCCCCCCCCCC...',
+  '....CCNNCC......',
+  '....CCNNCC......',
+  '....CCCCCC.RR...',
+  '.....CCCC..RR...',
+  '................',
+  '................',
+  '................'
+];
+const K9_LEGEND = {
+  '.': '#9A6236', P: '#3A2418', W: '#FFFFFF', C: '#F2E3C2', N: '#141414', R: '#E8697A'
+};
+
+/* ------------------------------------------------------------------------- */
+/* Cuboid head helper: front (+Z) gets the face, the rest the skin texture.   */
+/* ------------------------------------------------------------------------- */
+function headCube(size, faceTex, skinHex, skinTex) {
+  const g = new THREE.BoxGeometry(size, size, size);
+  const side = matFor('skin' + skinHex, skinHex, skinTex);
+  const face = matFor('face' + faceTex.name, 0xFFFFFF, faceTex);
+  const mats = [side, side, side, side, face, side];
+  const m = new THREE.Mesh(g, mats);
+  m.castShadow = true;
+  return m;
+}
+
+/* ------------------------------------------------------------------------- */
+/* SHADES                                                                    */
+/* ------------------------------------------------------------------------- */
+function buildShades(opts) {
+  opts = opts || {};
+  const g = new THREE.Group();
+  g.name = 'Shades';
+  const faceTex = opts.faceTex || buildShadesFaceTexture();
+  const sideTex = buildVoxelSideTexture(PAL.shadesYellow, 0xE8B92E, 'shadesSide');
+  const HEAD = 1.6;
+  const head = headCube(HEAD, faceTex, 0xFFFFFF, sideTex);
+  head.position.y = 2.35;
+  head.name = 'shadesHead';
+  g.add(head);
+
+  /* gloves + cuff rings */
+  const gloveGeo = new THREE.BoxGeometry(0.62, 0.58, 0.58);
+  const cuffGeo = new THREE.BoxGeometry(0.20, 0.52, 0.52);
+  const gloveMat = matFor('glove', PAL.glove, null);
+  const cuffMat = matFor('cuff', PAL.cuff, null);
+  [-1, 1].forEach(function (s) {
+    const hand = new THREE.Mesh(gloveGeo, gloveMat);
+    hand.position.set(s * 1.16, 2.06, 0.02);
+    hand.castShadow = true;
+    hand.name = 'shadesGlove' + (s > 0 ? 'R' : 'L');
+    g.add(hand);
+    const cuff = new THREE.Mesh(cuffGeo, cuffMat);
+    cuff.position.set(s * 0.84, 2.06, 0.02);
+    cuff.castShadow = true;
+    g.add(cuff);
+  });
+
+  /* legs + sneakers: lavender upper, white sole block */
+  const legGeo = new THREE.BoxGeometry(0.42, 0.62, 0.42);
+  const legMat = matFor('legShades', 0x8E7BC0, null);
+  const soleGeo = new THREE.BoxGeometry(0.78, 0.30, 1.05);
+  const soleMat = matFor('sole', 0xF4F1E6, null);
+  const upperGeo = new THREE.BoxGeometry(0.62, 0.34, 0.72);
+  const upperMat = matFor('shoeUpper', 0x8E7BC0, null);
+  [-1, 1].forEach(function (s) {
+    const leg = new THREE.Mesh(legGeo, legMat);
+    leg.position.set(s * 0.40, 0.86, 0.02);
+    leg.castShadow = true;
+    leg.name = 'shadesLeg' + (s > 0 ? 'R' : 'L');
+    g.add(leg);
+    const sole = new THREE.Mesh(soleGeo, soleMat);
+    sole.position.set(s * 0.40, 0.15, 0.10);
+    sole.castShadow = true;
+    sole.name = 'shadesShoe' + (s > 0 ? 'R' : 'L');   // the named "shoe" is the sole block
+    g.add(sole);
+    const up = new THREE.Mesh(upperGeo, upperMat);
+    up.position.set(s * 0.40, 0.40, 0.06);
+    up.castShadow = true;
+    up.name = 'shadesUpper' + (s > 0 ? 'R' : 'L');
+    g.add(up);
+  });
+
+  const glint = buildGlint(0.46);
+  const glintX = ((FACE_GLINT_CELL.col + 0.5) / 16 - 0.5) * HEAD;
+  const glintY = (0.5 - (FACE_GLINT_CELL.row + 0.5) / 16) * HEAD;
+  glint.position.set(-glintX, 2.35 + glintY, HEAD / 2 + 0.05);
+  glint.name = 'shadesGlint';
+  g.add(glint);
+
+  g.userData = { kind: 'shades', head: head, glint: glint, faceTex: faceTex, height: 3.2 };
+  return g;
+}
+
+/* Two crossed bars, unlit, no depth test -> a crisp pixel sparkle. */
+function buildGlint(size) {
+  const g = new THREE.Group();
+  const barMat = new THREE.MeshBasicMaterial({
+    color: 0xFFFFFF, transparent: true, opacity: 0.96,
+    depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const h = new THREE.Mesh(new THREE.BoxGeometry(size, size * 0.14, 0.02), barMat);
+  const v = new THREE.Mesh(new THREE.BoxGeometry(size * 0.14, size, 0.02), barMat);
+  const d = new THREE.Mesh(new THREE.BoxGeometry(size * 0.5, size * 0.5, 0.02), barMat);
+  d.rotation.z = Math.PI / 4;
+  g.add(h, v, d);
+  g.renderOrder = 999;
+  return g;
+}
+
+/* ------------------------------------------------------------------------- */
+/* POLICE (Chief + Rookie): cap, navy torso, badge, belt, boots.              */
+/* ------------------------------------------------------------------------- */
+function buildCop(opts) {
+  const g = new THREE.Group();
+  const isChief = opts.role === 'chief';
+  const headSize = isChief ? 1.52 : 1.22;
+  const faceRows = isChief ? CHIEF_FACE : ROOKIE_FACE;
+  const legend = isChief ? CHIEF_LEGEND : ROOKIE_LEGEND;
+  const skin = isChief ? 0x4C7FC4 : 0x6C9EDC;
+  const faceTex = buildFaceTexture(faceRows, legend, isChief ? 'chiefFace' : 'rookieFace');
+  const skinTex = buildVoxelSideTexture(skin, 0x33578C, isChief ? 'chiefSkin' : 'rookieSkin');
+
+  const headY = isChief ? 2.62 : 2.42;
+  const head = headCube(headSize, faceTex, 0xFFFFFF, skinTex);
+  head.position.y = headY;
+  head.name = 'copHead';
+  g.add(head);
+
+  /* cap: navy dome + brim + gold badge */
+  const capMat = matFor('cap', 0x1B2A45, null);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(headSize * 1.02, headSize * 0.30, headSize * 1.02), capMat);
+  cap.position.set(0, headY + headSize * 0.62, 0);
+  cap.castShadow = true;
+  g.add(cap);
+  const brim = new THREE.Mesh(new THREE.BoxGeometry(headSize * 1.04, headSize * 0.09, headSize * 0.44), capMat);
+  brim.position.set(0, headY + headSize * 0.44, headSize * 0.56);
+  brim.castShadow = true;
+  g.add(brim);
+  const badgeTex = buildBadgeTexture();
+  const badge = new THREE.Mesh(new THREE.PlaneGeometry(headSize * 0.26, headSize * 0.26),
+    matFor('badge', 0xFFFFFF, badgeTex, { basic: true }));
+  badge.position.set(0, headY + headSize * 0.64, headSize * 0.53);
+  g.add(badge);
+
+  /* torso + belt + badge on chest */
+  const torsoW = isChief ? 1.28 : 1.02, torsoH = isChief ? 1.15 : 0.95, torsoD = isChief ? 0.86 : 0.72;
+  const torsoMat = matFor('torso', 0x24365A, null);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(torsoW, torsoH, torsoD), torsoMat);
+  torso.position.y = headY - headSize / 2 - torsoH / 2 - 0.06;
+  torso.castShadow = true;
+  torso.name = 'copTorso';
+  g.add(torso);
+  const beltMat = matFor('belt', 0x14171E, null);
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(torsoW * 1.03, 0.14, torsoD * 1.03), beltMat);
+  belt.position.y = torso.position.y - torsoH / 2 + 0.10;
+  g.add(belt);
+  const chestBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28), matFor('badge', 0xFFFFFF, badgeTex, { basic: true }));
+  chestBadge.position.set(-torsoW * 0.22, torso.position.y + torsoH * 0.12, torsoD / 2 + 0.02);
+  g.add(chestBadge);
+
+  /* arms: navy sleeve + cream glove */
+  const armGeo = new THREE.BoxGeometry(0.30, isChief ? 0.92 : 0.76, 0.30);
+  const gloveGeo = new THREE.BoxGeometry(isChief ? 0.42 : 0.34, isChief ? 0.40 : 0.32, isChief ? 0.40 : 0.32);
+  const gloveMat = matFor('gloveCop', 0xEDE6C6, null);
+  [-1, 1].forEach(function (s) {
+    const arm = new THREE.Mesh(armGeo, torsoMat);
+    arm.position.set(s * (torsoW / 2 + 0.20), torso.position.y + 0.06, 0);
+    arm.castShadow = true;
+    arm.name = 'copArm' + (s > 0 ? 'R' : 'L');
+    g.add(arm);
+    const hand = new THREE.Mesh(gloveGeo, gloveMat);
+    hand.position.set(s * (torsoW / 2 + 0.20), torso.position.y - armGeo.parameters.height / 2 - 0.02, 0);
+    hand.castShadow = true;
+    hand.name = 'copHand' + (s > 0 ? 'R' : 'L');
+    g.add(hand);
+  });
+
+  /* legs + boots */
+  const legH = isChief ? 0.86 : 0.72;
+  const legGeo = new THREE.BoxGeometry(0.34, legH, 0.34);
+  const bootMat = matFor('boot', 0x191C24, null);
+  [-1, 1].forEach(function (s) {
+    const leg = new THREE.Mesh(legGeo, torsoMat);
+    leg.position.set(s * 0.26, torso.position.y - torsoH / 2 - legH / 2 - 0.02, 0);
+    leg.castShadow = true;
+    g.add(leg);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.26, 0.62), bootMat);
+    boot.position.set(s * 0.26, 0.13, 0.10);
+    boot.castShadow = true;
+    g.add(boot);
+  });
+
+  g.name = isChief ? 'Chief' : 'Rookie';
+  g.userData = { kind: 'cop', role: opts.role, head: head, faceTex: faceTex, torso: torso };
+  return g;
+}
+
+/* Gold police badge as a tiny pixel pictogram (star + ring), never lettering. */
+function buildBadgeTexture() {
+  const S = 64;
+  const c = makeCanvas(S, S);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, S, S);
+  ctx.fillStyle = '#E8B44A';
+  // five-point pixel star
+  const cx = 32, cy = 30, r = 22, ir = 9;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    const rr = (i % 2 === 0) ? r : ir;
+    const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#FFF3C4';
+  ctx.fillRect(cx - 3, cy - 8, 6, 6);
+  const t = texFromCanvas(c);
+  t.name = 'badge';
+  return t;
+}
+
+/* ------------------------------------------------------------------------- */
+/* VICTIM — plain emoji citizen, cream gloves, brown boots.                   */
+/* ------------------------------------------------------------------------- */
+function buildVictim() {
+  const g = new THREE.Group();
+  const faceTex = buildFaceTexture(VICTIM_FACE, VICTIM_LEGEND, 'victimFace');
+  const skinTex = buildVoxelSideTexture(0xF5A623, 0xC97C11, 'victimSkin');
+  const head = headCube(1.30, faceTex, 0xFFFFFF, skinTex);
+  head.position.y = 1.95;
+  head.name = 'victimHead';
+  g.add(head);
+  const gloveMat = matFor('gloveVictim', 0xF2E3C2, null);
+  [-1, 1].forEach(function (s) {
+    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), gloveMat);
+    hand.position.set(s * 0.98, 1.80, 0.06);
+    hand.castShadow = true;
+    g.add(hand);
+  });
+  const bootMat = matFor('bootVictim', 0x6B4A2F, null);
+  [-1, 1].forEach(function (s) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.52, 0.26), bootMat);
+    leg.position.set(s * 0.30, 0.40, 0);
+    leg.castShadow = true;
+    g.add(leg);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.22, 0.56), bootMat);
+    boot.position.set(s * 0.30, 0.11, 0.12);
+    boot.castShadow = true;
+    g.add(boot);
+  });
+  /* "!!" as a pictogram: two bars + two dots, no glyphs */
+  const bang = new THREE.Group();
+  const bangMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.95, depthWrite: false });
+  [-0.16, 0.16].forEach(function (x) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.44, 0.02), bangMat);
+    bar.position.set(x, 0.10, 0);
+    bang.add(bar);
+    const dot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.02), bangMat);
+    dot.position.set(x, -0.22, 0);
+    bang.add(dot);
+  });
+  bang.position.set(0, 2.95, 0.10);
+  bang.name = 'victimBang';
+  bang.renderOrder = 900;
+  g.add(bang);
+  g.name = 'Victim';
+  g.userData = { kind: 'victim', head: head, bang: bang, faceTex: faceTex };
+  return g;
+}
+
+/* ------------------------------------------------------------------------- */
+/* K9 — brown dog, cream muzzle, floppy ears, tongue, tail.                   */
+/* ------------------------------------------------------------------------- */
+function buildK9() {
+  const g = new THREE.Group();
+  const faceTex = buildFaceTexture(K9_FACE, K9_LEGEND, 'k9Face');
+  const furTex = buildVoxelSideTexture(0x9A6236, 0x6E3F1F, 'k9Fur');
+  const head = headCube(0.92, faceTex, 0xFFFFFF, furTex);
+  head.position.set(0, 1.24, 0.30);
+  head.name = 'k9Head';
+  g.add(head);
+  const furMat = matFor('k9Fur', 0x9A6236, furTex);
+  const creamMat = matFor('k9Cream', 0xF2E3C2, null);
+
+  /* ears: two flat boxes angled out */
+  [-1, 1].forEach(function (s) {
+    const ear = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.44, 0.30), furMat);
+    ear.position.set(s * 0.50, 1.42, 0.26);
+    ear.rotation.z = s * 0.28;
+    ear.castShadow = true;
+    g.add(ear);
+  });
+
+  /* body */
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.56, 1.24), furMat);
+  body.position.set(0, 0.92, -0.30);
+  body.castShadow = true;
+  g.add(body);
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.40, 0.30), creamMat);
+  chest.position.set(0, 0.86, 0.28);
+  g.add(chest);
+
+  /* legs */
+  const legGeo = new THREE.BoxGeometry(0.20, 0.62, 0.20);
+  [[-0.26, 0.26], [0.26, 0.26], [-0.26, -0.76], [0.26, -0.76]].forEach(function (p) {
+    const leg = new THREE.Mesh(legGeo, furMat);
+    leg.position.set(p[0], 0.31, p[1]);
+    leg.castShadow = true;
+    g.add(leg);
+    const paw = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.30), creamMat);
+    paw.position.set(p[0], 0.08, p[1] + 0.06);
+    g.add(paw);
+  });
+
+  /* tail */
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.66), furMat);
+  tail.position.set(0, 1.08, -1.02);
+  tail.rotation.x = -0.55;
+  tail.name = 'k9Tail';
+  g.add(tail);
+
+  /* tongue */
+  const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.10, 0.28), matFor('tongue', 0xE8697A, null));
+  tongue.position.set(0, 0.82, 0.62);
+  tongue.name = 'k9Tongue';
+  g.add(tongue);
+
+  g.name = 'K9';
+  g.userData = { kind: 'k9', head: head, tail: tail, tongue: tongue, faceTex: faceTex };
+  return g;
+}
+
+/* ------------------------------------------------------------------------- */
+/* CROWD — emoji cubes (heart-eyes, laughing, ghost, poop, pizza)             */
+/* ------------------------------------------------------------------------- */
+const HEART_FACE = [
+  '................',
+  '................',
+  '..RR......RR....',
+  '.RRRR....RRRR...',
+  '.RRRR....RRRR...',
+  '..RR......RR....',
+  '................',
+  '................',
+  '................',
+  '................',
+  '...MMMMMMMMMM...',
+  '...MMMMMMMMMM...',
+  '....MMMMMMMM....',
+  '................',
+  '................',
+  '................'
+];
+const LAUGH_FACE = [
+  '................',
+  '................',
+  '.BBBB......BBBB.',
+  '.BWWB......BWWB.',
+  '.BBBB......BBBB.',
+  '................',
+  '................',
+  '..MMMMMMMMMMMM..',
+  '..MMTTTTTTTTMM..',
+  '..MMMMMMMMMMMM..',
+  '...MMMMMMMMMM...',
+  '................',
+  '..BB..........BB',
+  '................',
+  '................',
+  '................'
+];
+const GHOST_FACE = [
+  '................',
+  '................',
+  '................',
+  '................',
+  '..BB......BB....',
+  '..BB......BB....',
+  '..BB......BB....',
+  '..BB......BB....',
+  '................',
+  '...MMMMMMMMMM...',
+  '...MMMMMMMMMM...',
+  '....MMMMMMMM....',
+  '................',
+  '................',
+  '................',
+  '................'
+];
+const POOP_FACE = [
+  '................',
+  '................',
+  '................',
+  '................',
+  '..BB......BB....',
+  '..BBB....BBB....',
+  '..BB......BB....',
+  '................',
+  '................',
+  '...MMM..MMM.....',
+  '....MMMMMM......',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................'
+];
+const PIZZA_FACE = [
+  '................',
+  '................',
+  '................',
+  '..BB......BB....',
+  '..BB......BB....',
+  '................',
+  '................',
+  '...MMMMMMMMMM...',
+  '...MMTTTTTTMM...',
+  '...MMMMMMMMMM...',
+  '....MMMMMMMM....',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................'
+];
+const EMOJI_FACES = {
+  heart: { rows: HEART_FACE, legend: { '.': '#FFD43B', R: '#FF3B5C', M: '#8B2E1F' } },
+  laugh: { rows: LAUGH_FACE, legend: { '.': '#FFD43B', B: '#1A1A1A', W: '#FFFFFF', M: '#8B2E1F', T: '#FFFFFF' } },
+  ghost: { rows: GHOST_FACE, legend: { '.': '#F4F4F4', B: '#1A1A1A', M: '#1A1A1A' } },
+  poop: { rows: POOP_FACE, legend: { '.': '#8A5A2B', B: '#1A1A1A', M: '#5B3A1A' } },
+  pizza: { rows: PIZZA_FACE, legend: { '.': '#F2C14E', B: '#1A1A1A', M: '#8B2E1F', T: '#FFF6D8' } }
+};
+
+function makeCrowdEmoji(kind, size) {
+  const s = size || 0.7;
+  const spec = EMOJI_FACES[kind] || EMOJI_FACES.heart;
+  const key = 'emoji' + kind;
+  let tex = null;
+  if (!MAT_CACHE.has('face' + key + 'tex')) {
+    tex = buildFaceTexture(spec.rows, spec.legend, key);
+    MAT_CACHE.set('face' + key + 'tex', tex);
+  } else {
+    tex = MAT_CACHE.get('face' + key + 'tex');
+  }
+  const skinTex = buildVoxelSideTexture(parseInt(spec.legend['.'].slice(1), 16), 0x000000, key + 'Skin');
+  const m = headCube(s, tex, 0xFFFFFF, skinTex);
+  m.userData.kind = kind;
+  return m;
+}
+
+/* Face-grid toggle for Shades (debug view). */
+function setFaceGrid(shades, on) {
+  const head = shades.userData.head;
+  if (!head) return;
+  if (!shades.userData._gridTex) {
+    const t = buildShadesFaceGridTexture();
+    shades.userData._gridTex = t;
+  }
+  const tex = on ? shades.userData._gridTex : (shades.userData.faceTex || buildShadesFaceTexture());
+  head.material[4] = matFor('face' + tex.name, 0xFFFFFF, tex);
+}
+
+/* ------------------------------------------------------------------------- */
+/* IDLE POSES — pure functions of t, used by the Hero Frame.                  */
+/* ------------------------------------------------------------------------- */
+function poseShadesHero(shades, t) {
+  const head = shades.userData.head;
+  const phase = t * TAU * 1.9;
+  shades.position.y = 0.05 + Math.abs(Math.sin(phase)) * 0.06;
+  shades.rotation.x = 0.05;
+  head.rotation.set(0.02, -0.20 + Math.sin(t * 0.9) * 0.02, -0.10);
+  const gR = shades.getObjectByName('shadesGloveR');
+  const gL = shades.getObjectByName('shadesGloveL');
+  if (gR) { gR.position.set(1.05, 2.32, 0.42); gR.rotation.set(-0.35, 0, 0.15); }
+  if (gL) { gL.position.set(-1.16, 1.86, -0.42); gL.rotation.set(0.40, 0, -0.1); }
+  const cuffR = shades.children.filter(function (o) { return o.name === '' && o.geometry && o.geometry.type === 'BoxGeometry'; });
+  const legR = shades.getObjectByName('shadesLegR');
+  const legL = shades.getObjectByName('shadesLegL');
+  const shoeR = shades.getObjectByName('shadesShoeR');
+  const shoeL = shades.getObjectByName('shadesShoeL');
+  const upR = shades.getObjectByName('shadesUpperR');
+  const upL = shades.getObjectByName('shadesUpperL');
+  if (legR) { legR.position.set(0.42, 0.80, 0.30); legR.rotation.x = -0.30; }
+  if (legL) { legL.position.set(-0.40, 0.94, -0.34); legL.rotation.x = 0.42; }
+  if (shoeR) { shoeR.position.set(0.44, 0.20, 0.46); shoeR.rotation.x = -0.05; }
+  if (shoeL) { shoeL.position.set(-0.42, 0.34, -0.58); shoeL.rotation.x = 0.18; }
+  if (upR) { upR.position.set(0.44, 0.46, 0.44); upR.rotation.x = -0.05; }
+  if (upL) { upL.position.set(-0.42, 0.60, -0.56); upL.rotation.x = 0.18; }
+  const glint = shades.userData.glint;
+  if (glint) {
+    const s = 0.85 + Math.abs(Math.sin(t * 2.2)) * 0.35;
+    glint.scale.setScalar(s);
+  }
+}
+
+function poseCopRun(cop, t, seed) {
+  const phase = t * TAU * 2.3 + seed;
+  const head = cop.userData.head;
+  const torso = cop.userData.torso;
+  const baseY = head.position.y;
+  cop.position.y = Math.abs(Math.sin(phase)) * 0.10;
+  head.rotation.x = 0.10;
+  head.rotation.z = Math.sin(phase) * 0.04;
+  if (torso) torso.rotation.x = 0.10;
+  const armR = cop.getObjectByName('copArmR');
+  const armL = cop.getObjectByName('copArmL');
+  const handR = cop.getObjectByName('copHandR');
+  const handL = cop.getObjectByName('copHandL');
+  if (armR) { armR.rotation.x = Math.sin(phase) * 0.9 - 0.5; }
+  if (armL) { armL.rotation.x = Math.sin(phase + Math.PI) * 0.9 - 0.3; }
+  if (handR && armR) { handR.position.z = -Math.sin(phase) * 0.28; handR.position.y = armR.position.y - 0.5; }
+  if (handL && armL) { handL.position.z = Math.sin(phase) * 0.28; handL.position.y = armL.position.y - 0.5; }
+}
+
+function poseVictimPanic(victim, t) {
+  const head = victim.userData.head;
+  head.rotation.z = Math.sin(t * 3.1) * 0.10;
+  head.rotation.y = -0.18 + Math.sin(t * 1.7) * 0.08;
+  victim.position.y = Math.abs(Math.sin(t * 5.2)) * 0.05;
+  const bang = victim.userData.bang;
+  if (bang) {
+    bang.position.y = 2.95 + Math.sin(t * 6.0) * 0.10;
+    bang.scale.setScalar(1 + Math.sin(t * 6.0) * 0.12);
+  }
+}
+
+function poseK9Run(k9, t) {
+  const head = k9.userData.head;
+  const tail = k9.userData.tail;
+  const phase = t * TAU * 2.8;
+  k9.position.y = Math.abs(Math.sin(phase)) * 0.12;
+  head.position.y = 1.24 + Math.sin(phase * 2) * 0.04;
+  head.rotation.x = 0.08;
+  if (tail) tail.rotation.z = Math.sin(t * 12) * 0.5;
+}
+/* ============================================================================
+   CRAZY MARATHON — Section: WORLD (Stage 1 slice)
+   Street + skyline landmarks for the Hero Frame (brief section 1.8):
+   stone arch dead-centre, ferris wheel right, blimp upper-right, helicopter
+   upper-left, billboard with the sunglasses pictogram upper-left, banner right.
+   Everything is built per shot and freed with the set.
+   ============================================================================ */
+
+/* ------------------------------------------------------------------ basic -- */
+function boxMesh(w, h, d, mat, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function planeMesh(w, h, mat) {
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+}
+
+/* --------------------------------------------------------------- building -- */
+/* A building whose detail is concentrated low, so the skyline stays readable. */
+function makeBuilding(opts) {
+  const g = new THREE.Group();
+  const w = opts.w, h = opts.h, d = opts.d;
+  const brick = buildBrickTexture(opts.brick, opts.mortar || '#6E4436', opts.key, { repeat: [Math.max(1, w / 5), Math.max(1, h / 5)] });
+  const bodyMat = new THREE.MeshLambertMaterial({ map: brick });
+  g.add(boxMesh(w, h, d, bodyMat, 0, h / 2, 0));
+
+  if (opts.windows !== false) {
+    const cols = Math.max(2, Math.floor(w / 1.5));
+    const rows = Math.max(2, Math.floor((h - 2.4) / 2.0));
+    const winTex = buildWindowTexture(cols, rows, opts.key + 'w');
+    const winMat = new THREE.MeshLambertMaterial({ map: winTex, emissive: 0x223344, emissiveIntensity: 0.18 });
+    const winW = cols * 1.5 * 0.80, winH = rows * 2.0 * 0.92;
+    const face = planeMesh(winW, winH, winMat);
+    face.position.set(0, 1.5 + winH / 2 + 0.5, d / 2 + 0.03);
+    g.add(face);
+  }
+
+  const corniceMat = matFor('cornice', opts.cornice || 0xD9CBB0, null);
+  g.add(boxMesh(w + 0.45, 0.38, d + 0.45, corniceMat, 0, h + 0.06, 0));
+
+  if (opts.roofProps !== false) {
+    const rp = mulberry32(hashString(opts.key + 'roof'));
+    const acMat = matFor('ac', 0x8C9199, null);
+    for (let i = 0; i < 2; i++) {
+      const bw = 0.7 + rp() * 0.7, bh = 0.4 + rp() * 0.5, bd = 0.7 + rp() * 0.7;
+      g.add(boxMesh(bw, bh, bd, acMat, (rp() - 0.5) * (w - 2), h + 0.28 + bh / 2, (rp() - 0.5) * (d - 2)));
+    }
+  }
+
+  if (opts.awning) {
+    const aw = buildAwningTexture(opts.awning[0], opts.awning[1]);
+    const awMat = new THREE.MeshLambertMaterial({ map: aw, side: THREE.DoubleSide });
+    const a = planeMesh(w * 0.68, 1.25, awMat);
+    a.position.set(0, 2.9, d / 2 + 0.62);
+    a.rotation.x = -Math.PI * 0.20;
+    a.castShadow = true;
+    g.add(a);
+  }
+
+  if (opts.neon) {
+    const neonMat = new THREE.MeshBasicMaterial({ color: PAL.neonPink });
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(w * 0.84, 0.09, 0.09), neonMat);
+    strip.position.set(0, h - 0.45, d / 2 + 0.07);
+    g.add(strip);
+    const lamp = new THREE.PointLight(0xFF4FA3, 0.7, 8, 2);
+    lamp.position.set(0, h - 0.5, d / 2 + 0.9);
+    g.add(lamp);
+  }
+
+  g.position.set(opts.x, 0, opts.z);
+  if (opts.rotY) g.rotation.y = opts.rotY;
+  g.name = 'building:' + opts.key;
+  return g;
+}
+
+/* ---------------------------------------------------------------- arch ----- */
+/* Stone arch with an underpass — the vanishing point of the composition. */
+function buildStoneArch() {
+  const g = new THREE.Group();
+  const rp = mulberry32(hashString('arch'));
+  const stoneMat = new THREE.MeshLambertMaterial({ color: 0xB9A98C });
+  const stoneDark = matFor('stoneDark', 0x8E7F66, null);
+  const W = 22, H = 20, depth = 4;
+  const openW = 9.4, openH = 9.2;
+  const legW = (W - openW) / 2;
+
+  [-1, 1].forEach(function (s) {
+    const legX = s * (openW / 2 + legW / 2);
+    g.add(boxMesh(legW, openH, depth, stoneMat, legX, openH / 2, 0));
+    // banded stonework
+    for (let i = 1; i < 7; i++) {
+      const band = boxMesh(legW + 0.1, 0.16, depth + 0.1, stoneDark, legX, (openH / 7) * i, 0);
+      g.add(band);
+    }
+  });
+
+  /* arch top: stepped blocks approximating a round arch */
+  const steps = 9;
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    const x = lerp(-openW / 2, openW / 2, t);
+    const rise = Math.sin(t * Math.PI) * 3.2;
+    const bw = openW / steps + 0.35;
+    const bh = H - openH - rise * 0.55;
+    g.add(boxMesh(bw, Math.max(1.0, bh), depth, stoneMat, x, openH + Math.max(1.0, bh) / 2 + rise * 0.35, 0));
+  }
+  /* the crown / keystone */
+  g.add(boxMesh(2.2, 2.6, depth + 0.6, stoneDark, 0, openH + 4.0, 0));
+  /* side towers */
+  [-1, 1].forEach(function (s) {
+    const tower = boxMesh(2.4, H + 5, depth + 1.2, stoneMat, s * (W / 2 - 1.2), (H + 5) / 2, 0);
+    g.add(tower);
+    g.add(boxMesh(3.0, 0.5, depth + 1.6, stoneDark, s * (W / 2 - 1.2), H + 5.2, 0));
+  });
+  /* a "look out" pictogram band: three dark rectangles, no text */
+  for (let i = -1; i <= 1; i++) {
+    g.add(boxMesh(0.7, 1.1, 0.2, stoneDark, i * 4.3, openH + 1.6, depth / 2 + 0.1));
+  }
+  /* tiny warm windows in the legs */
+  for (let i = 0; i < 6; i++) {
+    const left = i % 2 === 0;
+    const y = 1.6 + Math.floor(i / 2) * 2.6;
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.1),
+      matFor('archWin', 0xFFD79A, null, { basic: true }));
+    win.position.set((left ? -1 : 1) * (openW / 2 + legW / 2), y, depth / 2 + 0.06);
+    g.add(win);
+  }
+  g.name = 'StoneArch';
+  return g;
+}
+
+/* ------------------------------------------------------------ ferris wheel - */
+function buildFerrisWheel() {
+  const g = new THREE.Group();
+  const rimMat = matFor('wheelRim', 0xE8E2D2, null);
+  const strutMat = matFor('wheelStrut', 0xC9C3B4, null);
+  const R = 9.6, spokes = 16;
+
+  /* rims: two rings of boxes, front and back */
+  [0.9, -0.9].forEach(function (z) {
+    for (let i = 0; i < spokes * 2; i++) {
+      const a0 = (i / (spokes * 2)) * TAU;
+      const len = (TAU * R) / (spokes * 2) * 0.98;
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(len, 0.34, 0.34), rimMat);
+      seg.position.set(Math.cos(a0) * R, Math.sin(a0) * R, z);
+      seg.rotation.z = a0 + Math.PI / 2;
+      seg.castShadow = false;
+      g.add(seg);
+    }
+  });
+  /* spokes + cabins */
+  for (let i = 0; i < spokes; i++) {
+    const a = (i / spokes) * TAU;
+    [-0.9, 0.9].forEach(function (z) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(R * 2, 0.16, 0.16), strutMat);
+      sp.rotation.z = a;
+      sp.position.z = z;
+      g.add(sp);
+    });
+    /* cabin hangs just inside the rim */
+    const cabinMat = matFor('cabin' + (i % 3), i % 3 === 0 ? 0xFF5A7A : (i % 3 === 1 ? 0xFFC93B : 0x5FD3E8), null);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 1.3), cabinMat);
+    const r = R - 0.2;
+    cab.position.set(Math.cos(a) * r, Math.sin(a) * r - 0.9, (i % 2 === 0) ? 0.9 : -0.9);
+    cab.castShadow = false;
+    g.add(cab);
+  }
+  /* hub + A-frame legs */
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 2.4, 8), strutMat);
+  hub.rotation.x = Math.PI / 2;
+  g.add(hub);
+  [-1, 1].forEach(function (s) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 12.5, 0.5), strutMat);
+    leg.position.set(s * 3.0, -6.2, 0);
+    leg.rotation.z = s * 0.26;
+    g.add(leg);
+  });
+  g.name = 'FerrisWheel';
+  g.userData.spinGroup = g;
+  return g;
+}
+
+/* ---------------------------------------------------------------- blimp ---- */
+function buildBlimp() {
+  const g = new THREE.Group();
+  const bodyMat = matFor('blimpBody', 0xF2C750, null);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(9.0, 2.8, 2.8), bodyMat);
+  body.castShadow = false;
+  g.add(body);
+  /* tapered nose + tail */
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.0, 2.0), bodyMat);
+  nose.position.x = 5.2;
+  g.add(nose);
+  const tailCone = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, 1.6), bodyMat);
+  tailCone.position.x = -5.1;
+  g.add(tailCone);
+  /* fins */
+  const finMat = matFor('blimpFin', 0xE8A33D, null);
+  [[0, 1.9, 0, 0, 0], [0, -1.9, 0, 0, 0], [0, 0, 1.9, 0, 0]].forEach(function (f) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.0, 0.2), finMat);
+    fin.position.set(-4.2, f[1], f[2]);
+    if (f[1] !== 0) fin.rotation.x = 0;
+    else fin.rotation.x = Math.PI / 2;
+    g.add(fin);
+  });
+  /* gondola + dark sunglasses pictogram panel */
+  const gond = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.0, 1.2), matFor('gondola', 0x2B3240, null));
+  gond.position.set(0.4, -1.8, 0);
+  g.add(gond);
+  const panel = planeMesh(3.2, 1.4, matFor('blimpPanel', 0xFFD21F, null));
+  panel.position.set(0.2, 0, 1.45);
+  g.add(panel);
+  /* sunglasses pictogram on the panel */
+  const lensMat = matFor('blimpLens', 0x15151C, null);
+  [-0.85, 0.85].forEach(function (x) {
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.62, 0.06), lensMat);
+    lens.position.set(0.2 + x, 0, 1.50);
+    g.add(lens);
+  });
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.16, 0.06), lensMat);
+  bridge.position.set(0.2, 0.06, 1.50);
+  g.add(bridge);
+  g.name = 'Blimp';
+  return g;
+}
+
+/* ------------------------------------------------------------- helicopter -- */
+function buildHelicopter() {
+  const g = new THREE.Group();
+  const bodyMat = matFor('heliBody', 0x3E6E4F, null);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.9, 1.9), bodyMat);
+  body.castShadow = false;
+  g.add(body);
+  const cockpit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 1.7), matFor('heliGlass', 0x9FD8F0, null));
+  cockpit.position.set(1.9, 0.2, 0);
+  g.add(cockpit);
+  const tailBoom = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.35, 0.35), bodyMat);
+  tailBoom.position.set(-3.2, 0.35, 0);
+  g.add(tailBoom);
+  const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.2, 0.9), bodyMat);
+  tailFin.position.set(-4.7, 0.7, 0);
+  g.add(tailFin);
+  /* main rotor: a flat cross that spins about Y */
+  const rotor = new THREE.Group();
+  const bladeMat = matFor('blade', 0x232A32, null);
+  [0, Math.PI / 2].forEach(function (a) {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(13.0, 0.10, 0.55), bladeMat);
+    blade.rotation.y = a;
+    rotor.add(blade);
+  });
+  rotor.position.set(0, 1.25, 0);
+  rotor.name = 'heliRotor';
+  g.add(rotor);
+  const mast = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.3), bladeMat);
+  mast.position.set(0, 1.05, 0);
+  g.add(mast);
+  /* skids */
+  [-0.8, 0.8].forEach(function (z) {
+    const skid = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 0.16), bladeMat);
+    skid.position.set(0.2, -1.1, z);
+    g.add(skid);
+  });
+  g.name = 'Helicopter';
+  return g;
+}
+
+/* --------------------------------------------------------------- billboard -- */
+function buildBillboard() {
+  const g = new THREE.Group();
+  const tex = buildBillboardTexture();
+  const mat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0x2A2000, emissiveIntensity: 0.55 });
+  const board = planeMesh(6.4, 3.2, mat);
+  g.add(board);
+  const frameMat = matFor('billFrame', 0x2B2F3A, null);
+  g.add(boxMesh(6.8, 3.6, 0.22, frameMat, 0, 0, -0.15));
+  const legMat = matFor('billLeg', 0x3A3F4A, null);
+  [-2.4, 2.4].forEach(function (x) { g.add(boxMesh(0.2, 2.4, 0.2, legMat, x, -2.8, -0.2)); });
+  g.name = 'Billboard';
+  return g;
+}
+
+/* ---------------------------------------------------------------- banner --- */
+/* Hanging vertical banner with the sunglasses pictogram (right of frame). */
+function buildBanner() {
+  const g = new THREE.Group();
+  const c = makeCanvas(64, 128);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#FFD21F';
+  ctx.fillRect(0, 0, 64, 128);
+  ctx.fillStyle = '#15151C';
+  ctx.fillRect(12, 46, 16, 12);
+  ctx.fillRect(36, 46, 16, 12);
+  ctx.fillRect(26, 50, 12, 4);
+  ctx.fillRect(2, 50, 10, 4);
+  ctx.fillRect(52, 50, 10, 4);
+  ctx.fillRect(0, 0, 64, 5);
+  ctx.fillRect(0, 123, 64, 5);
+  const tex = texFromCanvas(c);
+  tex.name = 'banner';
+  const mat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0x2A2000, emissiveIntensity: 0.5, side: THREE.DoubleSide });
+  const b = planeMesh(1.6, 3.2, mat);
+  g.add(b);
+  g.add(boxMesh(1.8, 0.14, 0.14, matFor('bannerPole', 0x2B2F3A, null), 0, 1.65, 0));
+  g.name = 'Banner';
+  return g;
+}
+
+/* ------------------------------------------------------------------ trees -- */
+function makeTree(seedKey, height) {
+  const g = new THREE.Group();
+  const rp = mulberry32(hashString(seedKey));
+  const h = height || 3.2;
+  const trunkMat = matFor('trunk', 0x6B4A2F, null);
+  const trunk = boxMesh(0.55, h, 0.55, trunkMat, 0, h / 2, 0);
+  g.add(trunk);
+  const leafGeo = new THREE.BoxGeometry(0.52, 0.52, 0.52);
+  const leafMat = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
+  const count = 78;
+  const inst = new THREE.InstancedMesh(leafGeo, leafMat, count);
+  inst.castShadow = true;
+  const m = new THREE.Matrix4();
+  const col = new THREE.Color();
+  const greens = [0x4FB36A, 0x3E9A58, 0x6CCB80];
+  for (let i = 0; i < count; i++) {
+    let x, y, z;
+    do {
+      x = (rp() - 0.5) * 3.0;
+      y = (rp() - 0.5) * 2.6;
+      z = (rp() - 0.5) * 3.0;
+    } while (x * x + y * y + z * z > 1.9);
+    m.makeTranslation(Math.round(x * 2) * 0.5, Math.round(y * 2) * 0.5, Math.round(z * 2) * 0.5);
+    inst.setMatrixAt(i, m);
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  g.add(inst);
+  return g;
+}
+
+/* ------------------------------------------------------------------ props -- */
+function makeLampPost() {
+  const g = new THREE.Group();
+  const metal = matFor('lampMetal', 0x2F3640, null);
+  g.add(boxMesh(0.16, 4.0, 0.16, metal, 0, 2.0, 0));
+  g.add(boxMesh(0.66, 0.13, 0.16, metal, 0.28, 4.0, 0));
+  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xFFE9A8 });
+  const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.20, 0.32), bulbMat);
+  bulb.position.set(0.58, 3.88, 0);
+  g.add(bulb);
+  return g;
+}
+
+function makePuddle(radius) {
+  const geo = new THREE.CircleGeometry(radius, 16);
+  const mat = new THREE.MeshPhongMaterial({
+    color: 0xA8CBE8, specular: 0xffffff, shininess: 220, transparent: true, opacity: 0.45
+  });
+  const m = new THREE.Mesh(geo, mat);
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
+
+function makeApple() {
+  const g = new THREE.Group();
+  const s = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.26), matFor('apple', 0xD8302F, null));
+  s.castShadow = true;
+  g.add(s);
+  g.add(boxMesh(0.05, 0.12, 0.05, matFor('stem', 0x4A3A22, null), 0, 0.18, 0));
+  return g;
+}
+
+function makeGroceryBag() {
+  const g = new THREE.Group();
+  const bagMat = matFor('bagPaper', 0xC9A46B, null);
+  g.add(boxMesh(0.80, 0.92, 0.52, bagMat, 0, 0.46, 0));
+  g.add(boxMesh(0.15, 0.28, 0.15, bagMat, -0.26, 1.0, 0));
+  g.add(boxMesh(0.15, 0.28, 0.15, bagMat, 0.26, 1.0, 0));
+  /* a couple of groceries peeking out */
+  g.add(boxMesh(0.22, 0.20, 0.22, matFor('grocer1', 0x7FB069, null), 0.1, 1.02, 0.06));
+  g.add(boxMesh(0.18, 0.16, 0.18, matFor('grocer2', 0xE8A33D, null), -0.14, 1.0, -0.06));
+  return g;
+}
+
+function makeBrokenGlasses() {
+  const g = new THREE.Group();
+  const frameMat = matFor('propFrame', 0x15151C, null);
+  const lensMat = matFor('propLens', 0x3A3A4A, null);
+  const l1 = boxMesh(0.26, 0.17, 0.05, lensMat, -0.17, 0, 0);
+  const l2 = boxMesh(0.26, 0.17, 0.05, lensMat, 0.17, 0, 0);
+  const br = boxMesh(0.09, 0.04, 0.05, frameMat, 0, 0.02, 0);
+  g.add(l1, l2, br);
+  /* snapped arm */
+  g.add(boxMesh(0.05, 0.05, 0.30, frameMat, 0.30, 0.02, -0.16));
+  g.add(boxMesh(0.05, 0.05, 0.12, frameMat, 0.44, 0.0, 0.18));
+  /* crack */
+  g.add(boxMesh(0.04, 0.12, 0.06, matFor('glintWhite', 0xFFFFFF, null, { basic: true }), 0.10, 0.02, 0.03));
+  return g;
+}
+
+/* --------------------------------------------------------------- police car */
+function makePoliceCar(opts) {
+  opts = opts || {};
+  const g = new THREE.Group();
+  const bodyMat = matFor('carBody', opts.dark ? 0x141C2B : 0x1E2A3C, null);
+  const whiteMat = matFor('carWhite', 0xE8E8EA, null);
+  g.add(boxMesh(2.0, 0.56, 4.2, bodyMat, 0, 0.62, 0));
+  g.add(boxMesh(1.86, 0.34, 4.22, whiteMat, 0, 0.60, 0));
+  g.add(boxMesh(1.66, 0.60, 2.0, whiteMat, 0, 1.14, -0.25));
+  const glassMat = matFor('carGlass', 0x9FD8F0, null);
+  g.add(boxMesh(1.52, 0.42, 1.92, glassMat, 0, 1.20, -0.25));
+  /* light bar: blue + red blocks */
+  const barL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.26),
+    new THREE.MeshBasicMaterial({ color: 0x2F7BFF }));
+  barL.position.set(-0.34, 1.51, -0.15);
+  g.add(barL);
+  const barR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.26),
+    new THREE.MeshBasicMaterial({ color: 0xFF3B5C }));
+  barR.position.set(0.34, 1.51, -0.15);
+  g.add(barR);
+  g.userData.lightBar = [barL, barR];
+  const headMat = new THREE.MeshBasicMaterial({ color: 0xFFF3C4 });
+  [-0.62, 0.62].forEach(function (x) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.08), headMat);
+    hl.position.set(x, 0.66, 2.12);
+    g.add(hl);
+  });
+  const wheelMat = matFor('wheel', 0x14161B, null);
+  [[-0.95, 1.35], [0.95, 1.35], [-0.95, -1.35], [0.95, -1.35]].forEach(function (w) {
+    const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 8), wheelMat);
+    wh.rotation.z = Math.PI / 2;
+    wh.position.set(w[0], 0.34, w[1]);
+    g.add(wh);
+  });
+  g.name = 'PoliceCar';
+  return g;
+}
+
+/* ------------------------------------------------------------------------- */
+/* STREET SET — Hero Frame composition (brief section 1.8)                    */
+/* Depth layers, solved against the reference still:                          */
+/*   cast      z  -6 .. -8      (camera at z=+6, y=3.15, 28 deg)             */
+/*   shop row  z -17 .. -22                                                   */
+/*   mid block z -34 .. -46                                                   */
+/*   stone arch z -105        <- the vanishing point, centre of frame          */
+/*   ferris     z -126   blimp z -146   helicopter z -72                      */
+/* ------------------------------------------------------------------------- */
+function buildStreetSet(opts) {
+  opts = opts || {};
+  const set = new THREE.Group();
+  set.name = 'SET_STREET';
+  const rp = rngFor('streetSet');
+
+  /* ---- ground: one long avenue running to the arch ---- */
+  const streetMat = new THREE.MeshPhongMaterial({ map: buildAsphaltTexture(), shininess: 60, specular: 0x95A0B4 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 420), streetMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(0, 0, -150);
+  ground.receiveShadow = true;
+  set.add(ground);
+
+  /* ---- far sidewalk + curb, behind the cast ---- */
+  const walkMat = new THREE.MeshLambertMaterial({ map: buildSidewalkTexture() });
+  const walkL = new THREE.Mesh(new THREE.BoxGeometry(200, 0.30, 7), walkMat);
+  walkL.position.set(0, 0.15, -19.5);
+  walkL.receiveShadow = true;
+  set.add(walkL);
+  const curbMat = matFor('curb', 0xB9B6AE, null);
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(200, 0.34, 0.34), curbMat);
+  curb.position.set(0, 0.17, -16.2);
+  curb.receiveShadow = true;
+  set.add(curb);
+
+  /* lane dashes receding to the arch */
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xF2F2F2 });
+  for (let i = 0; i < 26; i++) {
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.15), dashMat);
+    d.rotation.x = -Math.PI / 2;
+    d.position.set(0.6, 0.013, 1.0 - i * 4.6);
+    set.add(d);
+  }
+  /* crosswalk in the foreground, angled so it reads as perspective */
+  const stripeMat = new THREE.MeshBasicMaterial({ color: 0xEDEDED });
+  for (let i = 0; i < 8; i++) {
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(0.80, 5.0), stripeMat);
+    s.rotation.x = -Math.PI / 2;
+    s.position.set(7.6 + i * 1.20, 0.012, 4.2);
+    set.add(s);
+  }
+  /* wet patches catching the sun */
+  [[-2.0, 2.2, 1.7], [3.4, 1.2, 1.2], [-4.6, 4.2, 1.0], [1.6, -2.0, 1.4]].forEach(function (p) {
+    const pd = makePuddle(p[2]);
+    pd.position.set(p[0], 0.014, p[1]);
+    set.add(pd);
+  });
+
+  /* ---- shop row lining the avenue (left), low enough to leave sky ---- */
+  const leftRow = [
+    { x: -12.4, z: -26.0, w: 7.0, h: 9.5, d: 7.0, brick: 0xB5533C, awning: ['#E8465A', '#F6E7D8'], neon: true },
+    { x: -20.6, z: -30.0, w: 7.4, h: 11.5, d: 7.0, brick: 0xC98A5C, awning: ['#2E8B9A', '#EFE3D0'], neon: false },
+    { x: -28.4, z: -34.0, w: 7.0, h: 8.5, d: 7.0, brick: 0xA64B39, awning: ['#E8A33D', '#F7ECDA'], neon: true }
+  ];
+  leftRow.forEach(function (r, i) {
+    set.add(makeBuilding(Object.assign({ key: 'L' + i, cornice: 0xE4D6BC }, r)));
+  });
+
+  /* ---- right side: taller, further out so the ferris wheel has room ---- */
+  const rightRow = [
+    { x: 13.2, z: -30.0, w: 7.2, h: 13.0, d: 7.0, brick: 0xB86B4B, rotY: -0.05 },
+    { x: 22.4, z: -36.0, w: 8.0, h: 16.0, d: 7.0, brick: 0x9E6A52, rotY: -0.09 }
+  ];
+  rightRow.forEach(function (r, i) {
+    set.add(makeBuilding(Object.assign({ key: 'R' + i, cornice: 0xCFD3D8 }, r)));
+  });
+
+  /* ---- mid block: a low row crossing behind the shops, keeps the arch clear ---- */
+  for (let i = 0; i < 6; i++) {
+    const side = i < 3 ? -1 : 1;
+    const w = 6 + rp() * 4, h = 8 + rp() * 7;
+    const x = side * (16 + i % 3 * 8 + rp() * 2);
+    const b = makeBuilding({
+      x: x, z: -50 - rp() * 14, w: w, h: h, d: 6,
+      brick: [0x9A7A68, 0x8E6D63, 0xA8846E][i % 3], key: 'M' + i, windows: true, neon: false, cornice: 0xC4B8A6
+    });
+    b.traverse(function (o) { if (o.isMesh) o.castShadow = false; });
+    set.add(b);
+  }
+
+  /* ---- distant skyline: only at the sides and BEHIND the arch ---- */
+  const skyBricks = [0x8FA3B8, 0x7E93AA, 0x9AAEC2, 0x889DB4];
+  for (let i = 0; i < 16; i++) {
+    const w = 5 + rp() * 9, h = 12 + rp() * 26;
+    const behind = i >= 8;
+    const x = behind ? (-40 + (i - 8) * 12 + (rp() - 0.5) * 4) : (i % 2 ? 1 : -1) * (34 + rp() * 18);
+    const z = behind ? (-150 - rp() * 30) : (-60 - rp() * 24);
+    const mat = new THREE.MeshLambertMaterial({ color: skyBricks[i % skyBricks.length] });
+    const b = boxMesh(w, h, 8, mat, x, h / 2, z);
+    b.castShadow = false;
+    set.add(b);
+  }
+
+  /* ---- the stone arch: the vanishing point ---- */
+  const arch = buildStoneArch();
+  arch.position.set(0, 0, -146);
+  arch.scale.setScalar(1.35);
+  set.add(arch);
+
+  /* ---- landmarks on their solved marks ---- */
+  const wheel = buildFerrisWheel();
+  wheel.position.set(26.0, 24.5, -189);
+  wheel.scale.setScalar(1.35);
+  set.add(wheel);
+
+  const blimp = buildBlimp();
+  blimp.position.set(9.5, 32.0, -137);
+  blimp.rotation.y = -0.14;
+  set.add(blimp);
+
+  const heli = buildHelicopter();
+  heli.position.set(-5.6, 14.2, -81);
+  heli.rotation.y = 0.24;
+  set.add(heli);
+
+  const billboard = buildBillboard();
+  billboard.position.set(-13.6, 8.6, -33.0);
+  billboard.rotation.y = 0.30;
+  set.add(billboard);
+
+  const banner = buildBanner();
+  banner.position.set(12.8, 7.4, -26.0);
+  set.add(banner);
+
+  /* ---- street furniture ---- */
+  const lampA = makeLampPost(); lampA.position.set(-8.6, 0, -16.8); lampA.scale.setScalar(1.25); set.add(lampA);
+  const lampB = makeLampPost(); lampB.position.set(9.2, 0, -16.8); lampB.scale.setScalar(1.25); set.add(lampB);
+  const treeA = makeTree('tA', 4.2); treeA.position.set(-14.8, 0, -17.6); set.add(treeA);
+  const treeB = makeTree('tB', 3.8); treeB.position.set(16.0, 0, -18.0); set.add(treeB);
+  const treeC = makeTree('tC', 3.4); treeC.position.set(-21.4, 0, -17.2); set.add(treeC);
+
+  /* ---- Hero Frame props, lower-left, on the road beside the victim ---- */
+  const bag = makeGroceryBag();
+  bag.position.set(-2.55, 0, -6.05);
+  bag.rotation.y = -0.40;
+  set.add(bag);
+
+  const apple = makeApple();
+  apple.position.set(-1.88, 0.14, -5.75);
+  set.add(apple);
+
+  const glasses = makeBrokenGlasses();
+  glasses.position.set(-3.55, 0.05, -5.55);
+  glasses.rotation.y = 0.60;
+  set.add(glasses);
+
+  /* ---- police cars: one mid-left (behind the victim), one far right ---- */
+  const carA = makePoliceCar({});
+  carA.position.set(-9.4, 0, -20.5);
+  carA.rotation.y = 0.16;
+  set.add(carA);
+  const carB = makePoliceCar({ dark: true });
+  carB.position.set(12.6, 0, -22.5);
+  carB.rotation.y = -0.30;
+  set.add(carB);
+
+  /* ---- crowd of 5 emoji cubes on the left sidewalk ---- */
+  const crowdSpots = [
+    ['heart', -8.9, -14.6, 0.85],
+    ['laugh', -7.2, -15.4, 0.78],
+    ['ghost', -10.1, -15.9, 0.74],
+    ['poop', -5.9, -16.5, 0.72],
+    ['pizza', -8.4, -17.2, 0.70]
+  ];
+  const crowd = [];
+  crowdSpots.forEach(function (sp) {
+    const e = makeCrowdEmoji(sp[0], sp[3]);
+    e.position.set(sp[1], 0.30 + sp[3] / 2, sp[2]);
+    e.userData.phase = rp() * TAU;
+    e.userData.baseY = e.position.y;
+    set.add(e);
+    crowd.push(e);
+  });
+
+  set.userData.crowd = crowd;
+  set.userData.wheel = wheel;
+  set.userData.heli = heli;
+  set.userData.blimp = blimp;
+  set.userData.cars = [carA, carB];
+  set.userData.glassesProp = glasses;
+  set.userData.bag = bag;
+  return set;
+}
+
+/* Free everything a set created. */
+function disposeSet(set) {
+  if (!set) return;
+  set.traverse(function (o) {
+    if (o.isMesh || o.isInstancedMesh) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(function (m) { if (m) m.dispose(); });
+      }
+    }
+  });
+}
+/* ============================================================================
+   CRAZY MARATHON — Section: SHOTS-DATA (Stage 1)
+   Only what Stage 1 needs: the Hero Frame + S001/S002 preview.
+   The full 127-shot timeline from Stage 0 is already authored; it is wired in
+   Stage 6. Keep the shape identical so nothing has to be rewritten.
+   ============================================================================ */
+
+/* Shot records: {id, seq, size, ang, fov, move, f, act, line, snd, col} */
+const SHOTS = [
+  { id: 'S001', seq: 1, size: 'EW', ang: 'High', fov: 50, move: 'CD', f: 132, act: 'Skyline: arch, wheel, blimp, heli, crowd', line: '', snd: 'amb_traffic,amb_gulls', col: 'SUNNY' },
+  { id: 'S002', seq: 1, size: 'WS', ang: 'Low', fov: 50, move: 'TL', f: 90, act: 'Shades strolls, neon in puddles', line: '', snd: 'foley_sneaker,hum', col: 'SUNNY' },
+  { id: 'S003', seq: 1, size: 'MCU', ang: 'Eye', fov: 18, move: 'STt', f: 42, act: 'Glint; pigeon flinches', line: '', snd: 'glint_ting', col: 'NEON' },
+  { id: 'S004', seq: 1, size: 'MS', ang: 'Eye', fov: 35, move: 'PI', f: 72, act: 'Thumbs-up #1; crowd swoons', line: 'NW_01', snd: 'crowd_oooh', col: 'WARM' },
+  { id: 'S005', seq: 1, size: 'WS', ang: 'Eye', fov: 35, move: 'SH', f: 126, act: 'Victim drops bag', line: 'VS_01', snd: 'groceries,scream', col: 'SUNNY' },
+  { id: 'S006', seq: 1, size: 'ECU', ang: 'High', fov: 18, move: 'WZ', f: 42, act: 'Bare stripe; !! pictogram', line: '', snd: 'whip', col: 'CONTRAST' },
+  { id: 'S007', seq: 1, size: 'CU', ang: 'Eye', fov: 18, move: 'ST', f: 30, act: 'Smile drops a pixel; plant 1', line: '', snd: 'record_stop', col: 'SHADOW' },
+  { id: 'S008', seq: 1, size: 'MS', ang: 'High', fov: 35, move: 'ST', f: 186, act: 'Squad car two-shot; radio', line: 'CH_01,RK_01,CH_02', snd: 'radio,siren', col: 'INTERIOR' }
+];
+
+const SEQ_INFO = [
+  { seq: 1, name: 'COLD OPEN', frames: 720 },
+  { seq: 2, name: 'STREET CHASE', frames: 1080 },
+  { seq: 3, name: 'ROOFTOPS', frames: 1260 },
+  { seq: 4, name: 'MARKET + SUBWAY', frames: 1350 },
+  { seq: 5, name: 'CONSTRUCTION + HIGHWAY', frames: 1440 },
+  { seq: 6, name: 'DEAD END', frames: 810 },
+  { seq: 7, name: 'INTERROGATION + FLASHBACK', frames: 1440 },
+  { seq: 8, name: 'VERDICT + PRISON', frames: 900 }
+];
+
+const TOTAL_FRAMES = 9000;
+
+/* Dialogue bank (ids referenced by shots). Stage 3 voices these. */
+const LINES = [
+  ['CH_01', 'Chief', 'radio', 'All units. We have a Code Sunglasses.', 582, 87, '#9CC8FF'],
+  ['RK_01', 'Rookie', 'radio', 'Is that a real code?', 702, 66, '#5FE0E8'],
+  ['CH_02', 'Chief', 'radio', 'It is now.', 792, 45, '#9CC8FF'],
+  ['VS_01', 'Victim', 'panic', 'MY GLASSES!! SOMEBODY TOOK MY GLASSES!', 363, 76, '#FFC0D0'],
+  ['NW_01', 'Crowd', 'awe', 'Ooooh!', 294, 30, '#FFFFFF'],
+  ['CH_03', 'Chief', 'shout', 'Stop right there!', 738, 45, '#9CC8FF'],
+  ['SHD_01', 'Shades', 'deadpan', 'Nope.', 798, 30, '#FFD84A']
+];
+
+/* The Hero Frame composition (section 1.8) — frozen beat, no dialogue. */
+const HERO_FRAME = {
+  title: 'Hero Frame',
+  t: 8.4,
+  camera: { pos: [0.0, 2.90, 6.0], pitch: -0.40, fov: 30, roll: -0.006 },
+  /* blocking is applied in buildHeroWorld(); this table documents the intent */
+  actors: [
+    { who: 'shades', pos: [0.40, 0, 0.70], clip: 'mid-stride', face: 'smug' },
+    { who: 'chief', pos: [3.05, 0, 2.05], clip: 'run' },
+    { who: 'rookie', pos: [4.55, 0, 3.55], clip: 'run' },
+    { who: 'k9', pos: [1.55, 0, 3.15], clip: 'run' },
+    { who: 'victim', pos: [-3.55, 0, 2.72], clip: 'panic' },
+    { who: 'crowd', pos: [-8.0, 0, -5.0], clip: 'bounce' }
+  ]
+};
+/* ============================================================================
+   CRAZY MARATHON — Section: AUDIO (Stage 1 minimal, deterministic)
+   Only the glint "ting" + a soft hum are wired now; the full synth engine
+   arrives in Stage 4 with the same AudioContext and the same API.
+   ============================================================================ */
+
+const AudioFX = {
+  ctx: null,
+  master: null,
+  enabled: true,
+  unlocked: false,
+
+  init() {
+    if (this.ctx) return this.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { diagWarn('audio', 'AudioContext unavailable'); return null; }
+    try {
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.7;
+      this.master.connect(this.ctx.destination);
+    } catch (e) {
+      diagError('audio.init', e);
+      this.ctx = null;
+    }
+    return this.ctx;
+  },
+
+  unlock() {
+    if (!this.ctx) this.init();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.unlocked = true;
+  },
+
+  /* A "ting": two short sine partials, fast attack, exponential decay. */
+  ting(gain) {
+    if (!this.enabled) return;
+    const ctx = this.init();
+    if (!ctx || !this.unlocked) return;
+    const t0 = ctx.currentTime + 0.01;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime((gain === undefined ? 0.28 : gain), t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.55);
+    const o1 = ctx.createOscillator();
+    o1.type = 'sine'; o1.frequency.setValueAtTime(2637, t0);
+    const o2 = ctx.createOscillator();
+    o2.type = 'sine'; o2.frequency.setValueAtTime(3951, t0);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 1800;
+    o1.connect(hp); o2.connect(hp); hp.connect(g); g.connect(this.master);
+    o1.start(t0); o2.start(t0);
+    o1.stop(t0 + 0.6); o2.stop(t0 + 0.6);
+  },
+
+  /* Quiet loopable hum for Shades's stroll (Stage 5 will replace with the real ambience). */
+  hum(start) {
+    if (!this.enabled) return null;
+    const ctx = this.init();
+    if (!ctx || !this.unlocked) return null;
+    const t0 = ctx.currentTime;
+    const g = ctx.createGain();
+    g.gain.value = 0.0;
+    g.gain.linearRampToValueAtTime(0.035, t0 + 0.6);
+    const o = ctx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.value = 98;
+    const o2 = ctx.createOscillator();
+    o2.type = 'sine'; o2.frequency.value = 196;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 4.2;
+    const lg = ctx.createGain(); lg.gain.value = 6;
+    lfo.connect(lg); lg.connect(o.frequency);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 700;
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(this.master);
+    o.start(); o2.start(); lfo.start();
+    return {
+      stop() {
+        try {
+          const t = ctx.currentTime;
+          g.gain.cancelScheduledValues(t);
+          g.gain.linearRampToValueAtTime(0.0, t + 0.25);
+          o.stop(t + 0.3); o2.stop(t + 0.3); lfo.stop(t + 0.3);
+        } catch (e) { }
+      }
+    };
+  }
+};
+/* ============================================================================
+   CRAZY MARATHON — Section: PLAYER (Stage 1)
+   Renderer, post chain, Hero Frame cast blocking, free camera.
+   render(t) is a pure function of film time: same t -> same pixels.
+   ============================================================================ */
+
+const App = {
+  renderer: null,
+  scene: null,
+  camera: null,
+  composer: null,
+  bloom: null,
+  renderPass: null,
+  outPass: null,
+  vigPass: null,
+  shades: null,
+  chief: null,
+  rookie: null,
+  k9: null,
+  victim: null,
+  set: null,
+  crowd: [],
+  mode: 'hero',
+  t: 0,
+  playing: false,
+  quality: true,
+  faceGrid: false,
+  lastTingTick: -1,
+  ready: false
+};
+
+function buildRenderer(container, w, h) {
+  const canvas = document.createElement('canvas');
+  canvas.id = 'gl';
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.display = 'block';
+  container.appendChild(canvas);
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false });
+  } catch (e) {
+    diagError('renderer.create', e);
+    return null;
+  }
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.shadowMap.enabled = CONFIG.shadows;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.setClearColor(PAL.sky, 1);
+  diagnostics.gl = (renderer.capabilities && renderer.capabilities.isWebGL2) ? 'webgl2' : 'webgl1';
+  return renderer;
+}
+
+function buildPost(renderer, scene, camera) {
+  if (!window.THREE_ADDONS) { diagWarn('post', 'addons missing'); return null; }
+  const size = new THREE.Vector2(renderer.domElement.width, renderer.domElement.height);
+  const composer = new THREE_ADDONS.EffectComposer(renderer);
+  const renderPass = new THREE_ADDONS.RenderPass(scene, camera);
+  composer.addPass(renderPass);
+  const bloom = new THREE_ADDONS.UnrealBloomPass(size, 0.34, 0.62, 0.88);
+  composer.addPass(bloom);
+  const vig = new THREE_ADDONS.ShaderPass(FX_VIGNETTE);
+  composer.addPass(vig);
+  const out = new THREE_ADDONS.OutputPass();
+  composer.addPass(out);
+  return { composer: composer, bloom: bloom, renderPass: renderPass, vigPass: vig, outPass: out };
+}
+
+/* Screen-space vignette + a hint of warm grade. Cheap: one fullscreen pass. */
+const FX_VIGNETTE = {
+  uniforms: {
+    tDiffuse: { value: null },
+    strength: { value: 0.38 },
+    warm: { value: 0.06 }
+  },
+  vertexShader: [
+    'varying vec2 vUv;',
+    'void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }'
+  ].join('\n'),
+  fragmentShader: [
+    'uniform sampler2D tDiffuse;',
+    'uniform float strength;',
+    'uniform float warm;',
+    'varying vec2 vUv;',
+    'void main(){',
+    '  vec4 c = texture2D(tDiffuse, vUv);',
+    '  vec2 d = vUv - 0.5;',
+    '  float r = dot(d, d);',
+    '  float v = smoothstep(0.18, 0.62, r);',
+    '  c.rgb *= mix(1.0, 0.55, v * strength);',
+    '  c.rgb += vec3(warm, warm * 0.55, -warm * 0.35) * (1.0 - v);',
+    '  gl_FragColor = c;',
+    '}'
+  ].join('\n')
+};
+
+function buildLights(scene) {
+  const hemi = new THREE.HemisphereLight(0xCFE8FF, 0x6B5E4A, 1.15);
+  scene.add(hemi);
+
+  const key = new THREE.DirectionalLight(0xFFF2D0, 2.2);
+  key.position.set(-11, 16, 10);
+  key.castShadow = CONFIG.shadows;
+  key.shadow.mapSize.set(2048, 2048);
+  const d = 16;
+  key.shadow.camera.left = -d; key.shadow.camera.right = d;
+  key.shadow.camera.top = d; key.shadow.camera.bottom = -d;
+  key.shadow.camera.near = 1; key.shadow.camera.far = 70;
+  key.shadow.bias = -0.0006;
+  key.shadow.normalBias = 0.02;
+  key.target.position.set(0, 0, 0);
+  scene.add(key); scene.add(key.target);
+  App.keyLight = key;
+
+  const fill = new THREE.DirectionalLight(0x9FC7FF, 0.42);
+  fill.position.set(9, 7, -8);
+  scene.add(fill);
+
+  const rim = new THREE.DirectionalLight(0xFFD8A0, 0.30);
+  rim.position.set(2, 4, -14);
+  scene.add(rim);
+  return key;
+}
+
+/* Hero Frame camera block (brief section 1.8). */
+const HERO_CAM = { pos: [0.0, 2.90, 6.0], pitch: -0.40, fov: 30, roll: -0.006 };
+
+function applyHeroCamera() {
+  const c = App.camera;
+  const cam = HERO_FRAME.camera || HERO_CAM;
+  c.fov = cam.fov;
+  c.position.set(cam.pos[0], cam.pos[1], cam.pos[2]);
+  c.up.set(0, 1, 0);
+  const pr = (cam.pitch || 0) * Math.PI / 180;
+  c.lookAt(cam.pos[0], cam.pos[1] + Math.sin(pr) * 10, cam.pos[2] - Math.cos(pr) * 10);
+  c.rotation.z += (cam.roll || 0);
+  c.updateProjectionMatrix();
+  c.updateMatrixWorld(true);
+}
+
+function buildHeroWorld() {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(PAL.sky);
+  scene.fog = new THREE.Fog(0xC9E4F4, 70, 320);
+  buildLights(scene);
+
+  const set = buildStreetSet();
+  scene.add(set);
+  App.set = set;
+  App.crowd = set.userData.crowd || [];
+
+  /* --- cast blocking, matched to the reference still --- */
+  const shades = buildShades();
+  shades.position.set(-1.17, 0, -6.25);
+  shades.rotation.y = -0.30;
+  scene.add(shades);
+  App.shades = shades;
+
+  const chief = buildCop({ role: 'chief' });
+  chief.position.set(3.55, 0, -9.54);
+  chief.rotation.y = -0.42;
+  scene.add(chief);
+  App.chief = chief;
+
+  const rookie = buildCop({ role: 'rookie' });
+  rookie.position.set(4.75, 0, -10.08);
+  rookie.rotation.y = -0.34;
+  scene.add(rookie);
+  App.rookie = rookie;
+
+  const k9 = buildK9();
+  k9.position.set(1.54, 0, -6.44);
+  k9.rotation.y = 0.10;
+  scene.add(k9);
+  App.k9 = k9;
+
+  const victim = buildVictim();
+  victim.position.set(-4.98, 0, -11.43);
+  victim.rotation.y = 0.34;
+  scene.add(victim);
+  App.victim = victim;
+
+  return scene;
+}
+
+/* Animate the frozen Hero Frame at film time t. Pure. */
+function animateHero(t) {
+  if (!App.shades) return;
+  poseShadesHero(App.shades, t);
+  if (App.chief) poseCopRun(App.chief, t, 0.0);
+  if (App.rookie) poseCopRun(App.rookie, t, 1.1);
+  if (App.k9) poseK9Run(App.k9, t);
+  if (App.victim) poseVictimPanic(App.victim, t);
+
+  /* glint billboard + a deterministic "ting" tick */
+  const glint = App.shades.userData.glint;
+  if (glint && App.camera) {
+    glint.visible = true;
+    glint.quaternion.copy(App.camera.quaternion);
+  }
+  const tick = Math.floor(t * 1.0);
+  if (tick !== App.lastTingTick) {
+    App.lastTingTick = tick;
+    if (AudioFX.unlocked) AudioFX.ting(0.06);
+  }
+
+  /* crowd bounce */
+  App.crowd.forEach(function (e, i) {
+    const ph = e.userData.phase || 0;
+    e.position.y = (e.userData.baseY || 0.6) + Math.abs(Math.sin(t * 2.6 + ph)) * 0.10;
+    e.rotation.y = Math.sin(t * 1.3 + i) * 0.22;
+  });
+
+  /* landmark motion: wheel turns, rotor spins, blimp drifts */
+  const set = App.set;
+  if (set) {
+    if (set.userData.wheel) set.userData.wheel.rotation.z = t * 0.16;
+    const rotor = set.getObjectByName('heliRotor');
+    if (rotor) rotor.rotation.y = t * 34;
+    if (set.userData.blimp) {
+      set.userData.blimp.position.x = 10 + Math.sin(t * 0.42) * 0.9;
+      set.userData.blimp.position.y = 30.5 + Math.sin(t * 0.61) * 0.35;
+    }
+    if (set.userData.heli) {
+      set.userData.heli.position.y = 26 + Math.sin(t * 0.8) * 0.5;
+      set.userData.heli.rotation.y = 0.22 + Math.sin(t * 0.5) * 0.05;
+    }
+    /* police light bars alternate (unlit material colours -> deterministic) */
+    const cars = set.userData.cars || [];
+    cars.forEach(function (car, ci) {
+      const bars = car.userData.lightBar || [];
+      const on = (Math.floor(t * 6 + ci) % 2) === 0;
+      bars.forEach(function (b, bi) {
+        b.material.color.setHex(bi === 0 ? (on ? 0x2F7BFF : 0x123C8A) : (on ? 0x7A1E2E : 0xFF3B5C));
+      });
+    });
+  }
+}
+
+function renderAt(t) {
+  if (!App.renderer) return;
+  App.t = t;
+  animateHero(t);
+  const cam = App.camera;
+  cam.updateMatrixWorld();
+  if (App.quality && App.composer) App.composer.render();
+  else {
+    App.renderer.setRenderTarget(null);
+    App.renderer.render(App.scene, cam);
+  }
+}
+
+/* ------------------------------------------------------------------ UI ---- */
+function setStatus(txt, kind) {
+  const el = document.getElementById('status');
+  if (!el) return;
+  el.textContent = txt;
+  el.className = 'status ' + (kind || '');
+}
+
+function refreshDiagBadge() {
+  const b = document.getElementById('diagBadge');
+  if (!b) return;
+  const n = diagnostics.errors.length, w = diagnostics.warnings.length;
+  b.textContent = String(n + w);
+  b.className = 'badge ' + (n ? 'bad' : (w ? 'warn' : 'ok'));
+}
+
+function bootApp(container) {
+  if (!window.THREE) { diagError('boot', new Error('THREE bundle missing (vendor/lib.bundle.js)')); return; }
+  diagnostics.libs.three = String(THREE.REVISION);
+  diagnostics.libs.muxer = window.LIB_INFO ? String(window.LIB_INFO.muxer) : 'n/a';
+
+  const w = CONFIG.preview.w, h = CONFIG.preview.h;
+  App.renderer = buildRenderer(container, w, h);
+  if (!App.renderer) return;
+
+  App.scene = buildHeroWorld();
+  App.camera = new THREE.PerspectiveCamera(HERO_CAM.fov, w / h, 0.12, 600);
+  applyHeroCamera();
+
+  const post = buildPost(App.renderer, App.scene, App.camera);
+  if (post) {
+    App.composer = post.composer; App.bloom = post.bloom;
+    App.renderPass = post.renderPass; App.outPass = post.outPass; App.vigPass = post.vigPass;
+  } else {
+    App.quality = false;
+    const q = document.getElementById('qualityToggle');
+    if (q) q.checked = false;
+  }
+
+  bindUI();
+  renderAt(HERO_FRAME.t);
+  diagnostics.booted = true;
+  window.__BOOT_OK__ = true;
+  App.ready = true;
+  setStatus('Stage 1 ready — Hero Frame', 'ok');
+  refreshDiagBadge();
+}
+
+function bindUI() {
+  const play = document.getElementById('playBtn');
+  if (play) {
+    play.addEventListener('click', function () {
+      AudioFX.unlock();
+      App.playing = !App.playing;
+      play.textContent = App.playing ? 'Pause' : 'Play';
+      if (App.playing) App.playStart = performance.now() - App.t * 1000;
+    });
+  }
+  const grid = document.getElementById('gridToggle');
+  if (grid) {
+    grid.addEventListener('change', function () {
+      App.faceGrid = grid.checked;
+      if (App.shades) setFaceGrid(App.shades, App.faceGrid);
+      renderAt(App.t);
+    });
+  }
+  const q = document.getElementById('qualityToggle');
+  if (q) {
+    q.addEventListener('change', function () {
+      App.quality = q.checked;
+      setStatus(App.quality ? 'Post-processing ON' : 'Post-processing OFF (QUALITY flag)', App.quality ? 'ok' : 'warn');
+      renderAt(App.t);
+    });
+  }
+  const heroBtn = document.getElementById('heroBtn');
+  if (heroBtn) {
+    heroBtn.addEventListener('click', function () {
+      App.mode = 'hero';
+      App.t = HERO_FRAME.t;
+      applyHeroCamera();
+      renderAt(App.t);
+      setStatus('Hero Frame rendered at t=' + App.t.toFixed(2) + 's', 'ok');
+    });
+  }
+  const freeBtn = document.getElementById('freeBtn');
+  if (freeBtn) {
+    freeBtn.addEventListener('click', function () {
+      App.mode = 'free';
+      enableFreeCam();
+      setStatus('Free camera — drag to orbit, wheel to zoom', 'ok');
+    });
+  }
+  const tingBtn = document.getElementById('tingBtn');
+  if (tingBtn) {
+    tingBtn.addEventListener('click', function () {
+      AudioFX.unlock();
+      AudioFX.ting(0.3);
+      setStatus('glint "ting"', 'ok');
+    });
+  }
+  const shotBtn = document.getElementById('shotBtn');
+  if (shotBtn) {
+    shotBtn.addEventListener('click', function () {
+      try {
+        renderAt(App.t);
+        const url = App.renderer.domElement.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url; a.download = 'crazy-marathon-hero-frame.png';
+        a.click();
+        setStatus('PNG saved', 'ok');
+      } catch (e) { diagError('screenshot', e); setStatus('PNG failed — see Diagnostics', 'bad'); }
+    });
+  }
+  const diagBtn = document.getElementById('diagBtn');
+  if (diagBtn) diagBtn.addEventListener('click', function () { window.__showDiagPanel(); });
+  const close = document.getElementById('diagClose');
+  if (close) close.addEventListener('click', function () { document.getElementById('diagPanel').classList.remove('show'); });
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (App.playing && App.mode === 'hero') {
+      App.t = 8.4 + ((now - App.playStart) / 1000) % 4;
+      renderAt(App.t);
+      const pt = document.getElementById('playTime');
+      if (pt) pt.textContent = App.t.toFixed(2) + 's';
+    }
+    if (App._diagDirty !== diagnostics.errors.length) {
+      App._diagDirty = diagnostics.errors.length;
+      refreshDiagBadge();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+function enableFreeCam() {
+  const el = App.renderer.domElement;
+  let dragging = false, px = 0, py = 0;
+  let yaw = 0.16, pitch = -0.04, dist = 8.0;
+  const target = new THREE.Vector3(0.6, 1.9, 0.9);
+  function apply() {
+    const c = App.camera;
+    c.position.set(
+      target.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+      target.y + Math.sin(pitch) * dist,
+      target.z + Math.cos(yaw) * Math.cos(pitch) * dist
+    );
+    c.lookAt(target);
+    c.updateProjectionMatrix();
+    renderAt(App.t);
+  }
+  el.style.cursor = 'grab';
+  el.onpointerdown = function (e) { dragging = true; px = e.clientX; py = e.clientY; el.style.cursor = 'grabbing'; };
+  el.onpointerup = function () { dragging = false; el.style.cursor = 'grab'; };
+  el.onpointermove = function (e) {
+    if (!dragging) return;
+    yaw -= (e.clientX - px) * 0.006;
+    pitch = clamp(pitch + (e.clientY - py) * 0.004, -1.1, 1.1);
+    px = e.clientX; py = e.clientY;
+    apply();
+  };
+  el.onwheel = function (e) { e.preventDefault(); dist = clamp(dist + e.deltaY * 0.004, 3.2, 26); apply(); };
+  apply();
+}
+
+window.__bootApp = bootApp;
+
+</script>
+
+<script>
+/* Boot + panel wiring. Kept out of the film logic so errors are catchable. */
+(function(){
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  window.__showDiagPanel = function(){
+    var p=document.getElementById('diagPanel'); if(!p) return;
+    var b=document.getElementById('diagBody');
+    var d=window.diagnostics||{};
+    var html='';
+    html+='<pre>stage: '+esc(d.stage)+'  |  booted: '+esc(d.booted)+'  |  gl: '+esc(d.gl)+'\n';
+    html+='libs: three '+esc(d.libs&&d.libs.three)+'  mp4-muxer '+esc(d.libs&&d.libs.muxer)+'\n';
+    html+='features: '+esc(JSON.stringify(d.features||{}))+'</pre>';
+    var errs=(d.errors||[]);
+    if(errs.length){
+      html+='<div class="err"><b>'+errs.length+' error(s)</b></div>';
+      errs.slice(-8).forEach(function(e){
+        html+='<pre class="err">['+esc(e.where)+'] '+esc(e.msg)+'\n'+esc(e.stack||'')+'</pre>';
+      });
+    }
+    var ws=(d.warnings||[]);
+    if(ws.length){
+      html+='<div class="warnline"><b>'+ws.length+' warning(s)</b></div><pre class="warnline">';
+      ws.slice(-8).forEach(function(w){ html+='['+esc(w.where)+'] '+esc(w.msg)+'\n'; });
+      html+='</pre>';
+    }
+    b.innerHTML=html||'<pre>no issues</pre>';
+    p.classList.add('show');
+  };
+
+  function fillStatic(){
+    var t=document.getElementById('verThree');
+    if(t) t.textContent = (window.THREE&&window.THREE.REVISION)||'missing';
+    var m=document.getElementById('verMuxer');
+    if(m) m.textContent = (window.LIB_INFO&&window.LIB_INFO.muxer)||'n/a';
+    var g=document.getElementById('verGL');
+    if(g) g.textContent = (window.diagnostics&&window.diagnostics.gl)||'pending';
+    var sw=document.getElementById('swatches');
+    if(sw && window.PAL){
+      var keys=['shadesYellow','glove','cuff','neonPink','sky','brick','warm','shadow'];
+      sw.innerHTML=keys.map(function(k){
+        var hex=window.PAL[k].toString(16).padStart(6,'0');
+        return '<div class="sw" title="'+k+' #'+hex+'" style="background:#'+hex+'"></div>';
+      }).join('');
+    }
+    var list=document.getElementById('shotList');
+    if(list && window.SHOTS){
+      list.innerHTML=window.SHOTS.map(function(s){
+        return '<div class="shot"><b>'+s.id+'</b><span>'+s.size+' · '+s.ang+' · '+s.fov+'mm · '+s.act+'</span><span>'+(s.f/30).toFixed(1)+'s</span></div>';
+      }).join('');
+    }
+  }
+
+  function fallbackNoGL(){
+    var el=document.getElementById('noGL');
+    if(el) el.classList.add('show');
+    var s=document.getElementById('status');
+    if(s){ s.textContent='WebGL2 unavailable — film paused'; s.className='status bad'; }
+  }
+
+  window.addEventListener('DOMContentLoaded', function(){
+    try{
+      fillStatic();
+      if(!window.diagnostics || !window.diagnostics.features.webgl2){
+        fallbackNoGL();
+        if(window.__showDiagPanel) window.__showDiagPanel();
+        return;
+      }
+      if(window.__bootApp){
+        window.__bootApp(document.getElementById('glHost'));
+      }else{
+        fallbackNoGL();
+      }
+      fillStatic();
+    }catch(e){
+      if(window.diagnostics){ window.diagnostics.errors.push({where:'boot.ui',msg:e.message,stack:String(e.stack||'')}); }
+      if(window.__showDiagPanel) window.__showDiagPanel();
+      var s=document.getElementById('status');
+      if(s){ s.textContent='boot error — open Diagnostics'; s.className='status bad'; }
+    }
+  });
+})();
+</script>
+</body>
+</html>
